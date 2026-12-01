@@ -1,0 +1,48 @@
+{
+  "version": "1.6.0-local.1",
+  "checkedAt": "2026-12-01T12:26:56.780Z",
+  "checks": [
+    {
+      "file": "src/app.js",
+      "sha256": "ec59b54c410bfb2aa0457bb3ee12961a2dd50fc3079871532626e2c3e5c35bbf",
+      "matches": true
+    },
+    {
+      "file": "src/index.html",
+      "sha256": "548073e396d2bad095fbae4acd6ebc80a7dfdd21d39352f1af730afb7702dcb9",
+      "matches": true
+    },
+    {
+      "file": "src/effects.js",
+      "sha256": "b72cbd5768507090e884512919a3fad9fdf934d33f349253c9f8eaf9a7f73e33",
+      "matches": true
+    },
+    {
+      "file": "src/play-effects.js",
+      "sha256": "fcbfb8a3009abe0a78842a5b580717e73f8463209e8806f720c8883c46c12b49",
+      "matches": true
+    },
+    {
+      "file": "src/wonder-effects.js",
+      "sha256": "e9cff7d417943a84016c2e2193104aceb8e1f6d879ae5b176c92c0a7c0968928",
+      "matches": true
+    },
+    {
+      "file": "src/effect-clock.js",
+      "sha256": "5e497183354f0c38ff5abd8574b37ad8677a85f9061ff2838f252eb78ee78896",
+      "matches": true
+    },
+    {
+      "file": "src/studio-refresh.css",
+      "sha256": "c6c65ec908267039f740028ce4910dae608ff21de2c400375e1ce4c6e33c8692",
+      "matches": true
+    }
+  ],
+  "manifest": {
+    "name": "snapjoy",
+    "version": "1.6.0-local.1",
+    "main": "electron/main.cjs",
+    "matches": true,
+    "note": "electron-builder rewrites package.json and removes development/build fields; runtime identity fields compared semantically"
+  }
+}

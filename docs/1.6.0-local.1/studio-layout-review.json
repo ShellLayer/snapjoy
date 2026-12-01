@@ -1,0 +1,879 @@
+[
+  {
+    "name": "摄影棚-欢迎-1440",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "document": {
+      "width": 1440,
+      "height": 900
+    },
+    "preview": {
+      "x": 20,
+      "y": 189,
+      "width": 1026,
+      "height": 493,
+      "right": 1046,
+      "bottom": 682
+    },
+    "library": {
+      "x": 1067,
+      "y": 459,
+      "width": 352,
+      "height": 266,
+      "right": 1419,
+      "bottom": 725
+    },
+    "panel": {
+      "x": 1066,
+      "y": 113,
+      "width": 354,
+      "height": 771,
+      "right": 1420,
+      "bottom": 884
+    },
+    "controls": {
+      "#shutter": {
+        "x": 502,
+        "y": 726,
+        "width": 62,
+        "height": 62,
+        "right": 564,
+        "bottom": 788
+      },
+      "#aspectSelect": {
+        "x": 52,
+        "y": 143,
+        "width": 92,
+        "height": 34,
+        "right": 144,
+        "bottom": 177
+      },
+      "#sizeSelect": {
+        "x": 189,
+        "y": 143,
+        "width": 141,
+        "height": 34,
+        "right": 330,
+        "bottom": 177
+      },
+      "#focusButton": {
+        "x": 970.375,
+        "y": 143,
+        "width": 75.625,
+        "height": 34,
+        "right": 1046,
+        "bottom": 177
+      },
+      "#favoriteFilter": {
+        "x": 1084,
+        "y": 421,
+        "width": 64.9375,
+        "height": 29,
+        "right": 1148.9375,
+        "bottom": 450
+      },
+      "#surpriseEffect": {
+        "x": 1324,
+        "y": 421,
+        "width": 78,
+        "height": 29,
+        "right": 1402,
+        "bottom": 450
+      },
+      "#startCamera": {
+        "x": 441,
+        "y": 543.125,
+        "width": 184,
+        "height": 44,
+        "right": 625,
+        "bottom": 587.125
+      }
+    }
+  },
+  {
+    "name": "摄影棚-互动-1440",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "document": {
+      "width": 1440,
+      "height": 900
+    },
+    "preview": {
+      "x": 20,
+      "y": 189,
+      "width": 1026,
+      "height": 493,
+      "right": 1046,
+      "bottom": 682
+    },
+    "library": {
+      "x": 1067,
+      "y": 459,
+      "width": 352,
+      "height": 185.40625,
+      "right": 1419,
+      "bottom": 644.40625
+    },
+    "panel": {
+      "x": 1066,
+      "y": 113,
+      "width": 354,
+      "height": 771,
+      "right": 1420,
+      "bottom": 884
+    },
+    "controls": {
+      "#shutter": {
+        "x": 502,
+        "y": 726,
+        "width": 62,
+        "height": 62,
+        "right": 564,
+        "bottom": 788
+      },
+      "#aspectSelect": {
+        "x": 52,
+        "y": 143,
+        "width": 92,
+        "height": 34,
+        "right": 144,
+        "bottom": 177
+      },
+      "#sizeSelect": {
+        "x": 189,
+        "y": 143,
+        "width": 141,
+        "height": 34,
+        "right": 330,
+        "bottom": 177
+      },
+      "#focusButton": {
+        "x": 970.375,
+        "y": 143,
+        "width": 75.625,
+        "height": 34,
+        "right": 1046,
+        "bottom": 177
+      },
+      "#favoriteFilter": {
+        "x": 1084,
+        "y": 421,
+        "width": 64.9375,
+        "height": 29,
+        "right": 1148.9375,
+        "bottom": 450
+      },
+      "#surpriseEffect": {
+        "x": 1324,
+        "y": 421,
+        "width": 78,
+        "height": 29,
+        "right": 1402,
+        "bottom": 450
+      },
+      "#motionSpeed": {
+        "x": 1135,
+        "y": 741.40625,
+        "width": 87,
+        "height": 31,
+        "right": 1222,
+        "bottom": 772.40625
+      },
+      "#freezeEffect": {
+        "x": 1340,
+        "y": 741.90625,
+        "width": 62,
+        "height": 30,
+        "right": 1402,
+        "bottom": 771.90625
+      },
+      "#resetEffectFocus": {
+        "x": 1340,
+        "y": 781.40625,
+        "width": 62,
+        "height": 31.59375,
+        "right": 1402,
+        "bottom": 813
+      },
+      "#favoriteEffect": {
+        "x": 1327.921875,
+        "y": 658.40625,
+        "width": 74.078125,
+        "height": 28,
+        "right": 1402,
+        "bottom": 686.40625
+      }
+    }
+  },
+  {
+    "name": "摄影棚-互动-1040",
+    "viewport": {
+      "width": 1040,
+      "height": 760
+    },
+    "document": {
+      "width": 1040,
+      "height": 760
+    },
+    "preview": {
+      "x": 13,
+      "y": 139,
+      "width": 684,
+      "height": 432,
+      "right": 697,
+      "bottom": 571
+    },
+    "library": {
+      "x": 712,
+      "y": 407,
+      "width": 314,
+      "height": 152,
+      "right": 1026,
+      "bottom": 559
+    },
+    "panel": {
+      "x": 711,
+      "y": 96,
+      "width": 316,
+      "height": 652,
+      "right": 1027,
+      "bottom": 748
+    },
+    "controls": {
+      "#shutter": {
+        "x": 327,
+        "y": 612,
+        "width": 56,
+        "height": 56,
+        "right": 383,
+        "bottom": 668
+      },
+      "#aspectSelect": {
+        "x": 40,
+        "y": 96,
+        "width": 82,
+        "height": 34,
+        "right": 122,
+        "bottom": 130
+      },
+      "#sizeSelect": {
+        "x": 158,
+        "y": 96,
+        "width": 127,
+        "height": 34,
+        "right": 285,
+        "bottom": 130
+      },
+      "#focusButton": {
+        "x": 631.5,
+        "y": 96,
+        "width": 65.5,
+        "height": 34,
+        "right": 697,
+        "bottom": 130
+      },
+      "#favoriteFilter": {
+        "x": 726,
+        "y": 373,
+        "width": 60.9375,
+        "height": 27,
+        "right": 786.9375,
+        "bottom": 400
+      },
+      "#surpriseEffect": {
+        "x": 938,
+        "y": 373,
+        "width": 74,
+        "height": 27,
+        "right": 1012,
+        "bottom": 400
+      },
+      "#motionSpeed": {
+        "x": 771,
+        "y": 645,
+        "width": 82,
+        "height": 30,
+        "right": 853,
+        "bottom": 675
+      },
+      "#freezeEffect": {
+        "x": 958,
+        "y": 645,
+        "width": 54,
+        "height": 30,
+        "right": 1012,
+        "bottom": 675
+      },
+      "#resetEffectFocus": {
+        "x": 958,
+        "y": 682,
+        "width": 54,
+        "height": 30,
+        "right": 1012,
+        "bottom": 712
+      },
+      "#favoriteEffect": {
+        "x": 937.921875,
+        "y": 570,
+        "width": 74.078125,
+        "height": 27,
+        "right": 1012,
+        "bottom": 597
+      }
+    }
+  },
+  {
+    "name": "摄影棚-惊喜四连拍-1040",
+    "viewport": {
+      "width": 1040,
+      "height": 760
+    },
+    "document": {
+      "width": 1040,
+      "height": 760
+    },
+    "preview": {
+      "x": 13,
+      "y": 139,
+      "width": 684,
+      "height": 432,
+      "right": 697,
+      "bottom": 571
+    },
+    "library": {
+      "x": 712,
+      "y": 407,
+      "width": 314,
+      "height": 152,
+      "right": 1026,
+      "bottom": 559
+    },
+    "panel": {
+      "x": 711,
+      "y": 96,
+      "width": 316,
+      "height": 652,
+      "right": 1027,
+      "bottom": 748
+    },
+    "controls": {
+      "#shutter": {
+        "x": 327,
+        "y": 612,
+        "width": 56,
+        "height": 56,
+        "right": 383,
+        "bottom": 668
+      },
+      "#aspectSelect": {
+        "x": 40,
+        "y": 96,
+        "width": 82,
+        "height": 34,
+        "right": 122,
+        "bottom": 130
+      },
+      "#sizeSelect": {
+        "x": 158,
+        "y": 96,
+        "width": 138,
+        "height": 34,
+        "right": 296,
+        "bottom": 130
+      },
+      "#focusButton": {
+        "x": 631.5,
+        "y": 96,
+        "width": 65.5,
+        "height": 34,
+        "right": 697,
+        "bottom": 130
+      },
+      "#favoriteFilter": {
+        "x": 726,
+        "y": 373,
+        "width": 60.9375,
+        "height": 27,
+        "right": 786.9375,
+        "bottom": 400
+      },
+      "#surpriseEffect": {
+        "x": 938,
+        "y": 373,
+        "width": 74,
+        "height": 27,
+        "right": 1012,
+        "bottom": 400
+      },
+      "#motionSpeed": {
+        "x": 771,
+        "y": 645,
+        "width": 82,
+        "height": 30,
+        "right": 853,
+        "bottom": 675
+      },
+      "#freezeEffect": {
+        "x": 958,
+        "y": 645,
+        "width": 54,
+        "height": 30,
+        "right": 1012,
+        "bottom": 675
+      },
+      "#resetEffectFocus": {
+        "x": 958,
+        "y": 682,
+        "width": 54,
+        "height": 30,
+        "right": 1012,
+        "bottom": 712
+      },
+      "#favoriteEffect": {
+        "x": 937.921875,
+        "y": 570,
+        "width": 74.078125,
+        "height": 27,
+        "right": 1012,
+        "bottom": 597
+      },
+      "#stripShuffleControl": {
+        "x": 519,
+        "y": 642,
+        "width": 68,
+        "height": 14,
+        "right": 587,
+        "bottom": 656
+      },
+      "#timerSelect": {
+        "x": 611,
+        "y": 632.5,
+        "width": 49,
+        "height": 33,
+        "right": 660,
+        "bottom": 665.5
+      },
+      "#mirrorButton": {
+        "x": 665,
+        "y": 631.5,
+        "width": 32,
+        "height": 35,
+        "right": 697,
+        "bottom": 666.5
+      }
+    }
+  },
+  {
+    "name": "摄影棚-霓虹取景-1440",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "document": {
+      "width": 1440,
+      "height": 900
+    },
+    "preview": {
+      "x": 20,
+      "y": 189,
+      "width": 1026,
+      "height": 493,
+      "right": 1046,
+      "bottom": 682
+    },
+    "library": {
+      "x": 1067,
+      "y": 459,
+      "width": 352,
+      "height": 225.40625,
+      "right": 1419,
+      "bottom": 684.40625
+    },
+    "panel": {
+      "x": 1066,
+      "y": 113,
+      "width": 354,
+      "height": 771,
+      "right": 1420,
+      "bottom": 884
+    },
+    "controls": {
+      "#shutter": {
+        "x": 502,
+        "y": 726,
+        "width": 62,
+        "height": 62,
+        "right": 564,
+        "bottom": 788
+      },
+      "#aspectSelect": {
+        "x": 52,
+        "y": 143,
+        "width": 92,
+        "height": 34,
+        "right": 144,
+        "bottom": 177
+      },
+      "#sizeSelect": {
+        "x": 189,
+        "y": 143,
+        "width": 141,
+        "height": 34,
+        "right": 330,
+        "bottom": 177
+      },
+      "#focusButton": {
+        "x": 970.375,
+        "y": 143,
+        "width": 75.625,
+        "height": 34,
+        "right": 1046,
+        "bottom": 177
+      },
+      "#favoriteFilter": {
+        "x": 1084,
+        "y": 421,
+        "width": 64.9375,
+        "height": 29,
+        "right": 1148.9375,
+        "bottom": 450
+      },
+      "#surpriseEffect": {
+        "x": 1324,
+        "y": 421,
+        "width": 78,
+        "height": 29,
+        "right": 1402,
+        "bottom": 450
+      },
+      "#resetEffectFocus": {
+        "x": 1340,
+        "y": 781.40625,
+        "width": 62,
+        "height": 31.59375,
+        "right": 1402,
+        "bottom": 813
+      },
+      "#favoriteEffect": {
+        "x": 1327.921875,
+        "y": 698.40625,
+        "width": 74.078125,
+        "height": 28,
+        "right": 1402,
+        "bottom": 726.40625
+      }
+    }
+  },
+  {
+    "name": "摄影棚-竖屏-1040",
+    "viewport": {
+      "width": 1040,
+      "height": 760
+    },
+    "document": {
+      "width": 1040,
+      "height": 760
+    },
+    "preview": {
+      "x": 13,
+      "y": 139,
+      "width": 684,
+      "height": 432,
+      "right": 697,
+      "bottom": 571
+    },
+    "library": {
+      "x": 712,
+      "y": 407,
+      "width": 314,
+      "height": 189,
+      "right": 1026,
+      "bottom": 596
+    },
+    "panel": {
+      "x": 711,
+      "y": 96,
+      "width": 316,
+      "height": 652,
+      "right": 1027,
+      "bottom": 748
+    },
+    "controls": {
+      "#shutter": {
+        "x": 327,
+        "y": 612,
+        "width": 56,
+        "height": 56,
+        "right": 383,
+        "bottom": 668
+      },
+      "#aspectSelect": {
+        "x": 40,
+        "y": 96,
+        "width": 82,
+        "height": 34,
+        "right": 122,
+        "bottom": 130
+      },
+      "#sizeSelect": {
+        "x": 158,
+        "y": 96,
+        "width": 127,
+        "height": 34,
+        "right": 285,
+        "bottom": 130
+      },
+      "#focusButton": {
+        "x": 631.5,
+        "y": 96,
+        "width": 65.5,
+        "height": 34,
+        "right": 697,
+        "bottom": 130
+      },
+      "#favoriteFilter": {
+        "x": 726,
+        "y": 373,
+        "width": 60.9375,
+        "height": 27,
+        "right": 786.9375,
+        "bottom": 400
+      },
+      "#surpriseEffect": {
+        "x": 938,
+        "y": 373,
+        "width": 74,
+        "height": 27,
+        "right": 1012,
+        "bottom": 400
+      },
+      "#resetEffectFocus": {
+        "x": 958,
+        "y": 682,
+        "width": 54,
+        "height": 30,
+        "right": 1012,
+        "bottom": 712
+      },
+      "#favoriteEffect": {
+        "x": 937.921875,
+        "y": 607,
+        "width": 74.078125,
+        "height": 27,
+        "right": 1012,
+        "bottom": 634
+      }
+    }
+  },
+  {
+    "name": "摄影棚-大取景-1040",
+    "viewport": {
+      "width": 1040,
+      "height": 760
+    },
+    "document": {
+      "width": 1040,
+      "height": 760
+    },
+    "preview": {
+      "x": 16,
+      "y": 84,
+      "width": 1008,
+      "height": 548,
+      "right": 1024,
+      "bottom": 632
+    },
+    "library": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "right": 0,
+      "bottom": 0
+    },
+    "panel": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "right": 0,
+      "bottom": 0
+    },
+    "controls": {
+      "#shutter": {
+        "x": 492,
+        "y": 674,
+        "width": 56,
+        "height": 56,
+        "right": 548,
+        "bottom": 730
+      },
+      "#aspectSelect": {
+        "x": 43,
+        "y": 42,
+        "width": 82,
+        "height": 34,
+        "right": 125,
+        "bottom": 76
+      },
+      "#sizeSelect": {
+        "x": 161,
+        "y": 42,
+        "width": 127,
+        "height": 34,
+        "right": 288,
+        "bottom": 76
+      },
+      "#focusButton": {
+        "x": 947.5,
+        "y": 42,
+        "width": 76.5,
+        "height": 34,
+        "right": 1024,
+        "bottom": 76
+      },
+      "#timerSelect": {
+        "x": 938,
+        "y": 694.5,
+        "width": 49,
+        "height": 33,
+        "right": 987,
+        "bottom": 727.5
+      }
+    }
+  },
+  {
+    "name": "摄影棚-面具编辑-1040",
+    "viewport": {
+      "width": 1040,
+      "height": 760
+    },
+    "document": {
+      "width": 1040,
+      "height": 760
+    },
+    "preview": {
+      "x": 13,
+      "y": 139,
+      "width": 684,
+      "height": 432,
+      "right": 697,
+      "bottom": 571
+    },
+    "library": {
+      "x": 712,
+      "y": 368,
+      "width": 304,
+      "height": 120,
+      "right": 1016,
+      "bottom": 488
+    },
+    "panel": {
+      "x": 711,
+      "y": 96,
+      "width": 316,
+      "height": 652,
+      "right": 1027,
+      "bottom": 748
+    },
+    "controls": {
+      "#shutter": {
+        "x": 327,
+        "y": 612,
+        "width": 56,
+        "height": 56,
+        "right": 383,
+        "bottom": 668
+      },
+      "#anchorSelect": {
+        "x": 778,
+        "y": 560,
+        "width": 224,
+        "height": 29,
+        "right": 1002,
+        "bottom": 589
+      },
+      "#stickerOffsetX": {
+        "x": 762,
+        "y": 603.5,
+        "width": 195,
+        "height": 4,
+        "right": 957,
+        "bottom": 607.5
+      },
+      "#stickerOffsetY": {
+        "x": 762,
+        "y": 627.5,
+        "width": 195,
+        "height": 4,
+        "right": 957,
+        "bottom": 631.5
+      },
+      "#stickerSize": {
+        "x": 762,
+        "y": 651.5,
+        "width": 195,
+        "height": 4,
+        "right": 957,
+        "bottom": 655.5
+      },
+      "#stickerRotation": {
+        "x": 762,
+        "y": 675.5,
+        "width": 195,
+        "height": 4,
+        "right": 957,
+        "bottom": 679.5
+      },
+      "#followFace": {
+        "x": 726,
+        "y": 698.5,
+        "width": 14,
+        "height": 14,
+        "right": 740,
+        "bottom": 712.5
+      }
+    }
+  },
+  {
+    "name": "mask-editor-scroll",
+    "controls": [
+      {
+        "selector": "#anchorSelect",
+        "accessible": true
+      },
+      {
+        "selector": "#stickerOffsetX",
+        "accessible": true
+      },
+      {
+        "selector": "#stickerOffsetY",
+        "accessible": true
+      },
+      {
+        "selector": "#stickerSize",
+        "accessible": true
+      },
+      {
+        "selector": "#stickerRotation",
+        "accessible": true
+      },
+      {
+        "selector": "#followFace",
+        "accessible": true
+      },
+      {
+        "selector": "#duplicateSticker",
+        "accessible": true
+      },
+      {
+        "selector": "#frontSticker",
+        "accessible": true
+      }
+    ]
+  }
+]

@@ -29,19 +29,42 @@ const executablePath = isMac
       aspects:document.querySelector('#aspectSelect').options.length,
       microphoneOff:!document.querySelector('#recordAudio').checked
     }));
-    if(initial.title!=='拾光相机 · SnapJoy' || initial.effects!==84 || !initial.cameraOff || !initial.isolated || !initial.windowAPI) throw new Error(JSON.stringify(initial));
+    if(initial.title!=='拾光相机 · SnapJoy' || initial.effects!==138 || !initial.cameraOff || !initial.isolated || !initial.windowAPI) throw new Error(JSON.stringify(initial));
     await fs.mkdir(path.join(root,'docs',config.version),{recursive:true});
+    await page.locator('[data-category="new"]').click();
+    const newEffects=await page.locator('.effect-card').count();
+    if(newEffects!==54)throw new Error('Creative effect catalog missing in package');
     // Capture only the catalog so a production photo library never enters test screenshots.
     await page.locator('.effects-panel').screenshot({path:path.join(root,'docs',config.version,'打包版特效面板.png')});
     await page.locator('#startCamera').click();
     await page.waitForFunction(()=>document.querySelector('#cameraStatus').textContent.includes('正在取景'));
     const camera=await page.locator('#cameraVideo').evaluate(v=>({width:v.videoWidth,height:v.videoHeight,audioTracks:v.srcObject.getAudioTracks().length}));
+    await page.locator('[data-category="interactive"]').click();
+    const interactiveEffects=await page.locator('.effect-card').count();
+    if(interactiveEffects!==12)throw new Error('Interactive effect catalog missing in package');
+    await page.getByRole('button',{name:'星环指挥家',exact:true}).click();
+    await page.locator('#motionSpeed').selectOption('1.5');
+    if(await page.locator('#freezeEffect').getAttribute('aria-pressed')!=='true')await page.locator('#freezeEffect').click();
+    const creativeControls={newEffects,interactiveEffects,speed:await page.locator('#motionSpeed').inputValue(),frozen:await page.locator('#freezeEffect').getAttribute('aria-pressed')==='true',focusReset:await page.locator('#resetEffectFocus').isVisible()};
+    if(!creativeControls.frozen||!creativeControls.focusReset)throw new Error('Creative controls missing in package');
+    await page.locator('.effects-panel').screenshot({path:path.join(root,'docs',config.version,'打包版互动面板.png')});
+    await page.locator('[data-effect="134"]').click();
+    await page.locator('#favoriteEffect').click();await page.locator('#favoriteFilter').click();
+    const favoriteCount=await page.locator('.effect-card').count();
+    if(favoriteCount!==1 || !(await page.locator('#surpriseEffect').isDisabled()))throw new Error('Packaged favorites filter failed');
+    await page.locator('#favoriteFilter').click();await page.locator('#surpriseEffect').click();
+    const randomChanged=(await page.locator('#activeEffectBadge').textContent())!=='霓虹取景框';
+    await page.locator('[data-mode="strip"].mode-button').click();await page.locator('#stripShuffle').check();
+    const shuffleAvailable=await page.locator('#stripShuffle').isChecked();
+    if(!randomChanged||!shuffleAvailable)throw new Error('Packaged discovery controls failed');
+    Object.assign(creativeControls,{favoriteCount,randomChanged,shuffleAvailable,studioStylesheet:await page.locator('link[href="studio-refresh.css"]').count()===1});
+    await page.locator('[data-mode="single"].mode-button').click();
     await page.locator('[data-panel="stickers"]').click();
     const stickers=await page.locator('.sticker-card').count();
     if(stickers!==152)throw new Error('Sticker catalog missing in package');
     await page.locator('[data-sticker-category="masks"]').click();
     const masks=await page.locator('.sticker-card').count(),looks=(await page.locator('#lookSelect option').count())-1;
-    if(masks!==32||looks!==40)throw new Error('Packaged masks or themed looks are missing');
+    if(masks!==32||looks!==52)throw new Error('Packaged masks or themed looks are missing');
     await page.getByRole('button',{name:'添加赤狐面具',exact:true}).click();
     await page.waitForFunction(()=>/正在寻找人脸|正在跟随主要人脸|跟随暂不可用/.test(document.querySelector('#faceStatus').textContent),null,{timeout:65000});
     const trackingStatus=await page.locator('#faceStatus').textContent();
@@ -89,7 +112,7 @@ const executablePath = isMac
     if(appVersion!==config.version)throw new Error('Packaged version does not match package.json');
     const appArch=await app.evaluate(()=>process.arch);
     if(appArch!==packageArch)throw new Error('Packaged architecture differs from the requested target');
-    const result={passed:true,version:config.version,platform:process.platform,arch:appArch,testHostArch:process.arch,translated:isMac&&process.arch==='arm64'&&appArch==='x64',packaged,...initial,camera,stickers,masks,looks,frames,trackingStatus,recordedVideo,testSource:'simulated camera; short silent video only on ephemeral CI runner',checkedAt:new Date().toISOString()};
+    const result={passed:true,version:config.version,platform:process.platform,arch:appArch,testHostArch:process.arch,translated:isMac&&process.arch==='arm64'&&appArch==='x64',packaged,...initial,camera,stickers,masks,looks,frames,creativeControls,trackingStatus,recordedVideo,testSource:'simulated camera; short silent video only on ephemeral CI runner',checkedAt:new Date().toISOString()};
     await fs.writeFile(path.join(root,'docs',config.version,`package-verification-${process.platform}-${packageArch}.json`),JSON.stringify(result,null,2));
     console.log(JSON.stringify(result,null,2));
   } finally { await app.close(); }

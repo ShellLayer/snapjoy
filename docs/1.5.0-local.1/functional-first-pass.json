@@ -1,0 +1,280 @@
+{
+  "version": "1.5.0-local.1",
+  "platform": "win32",
+  "scope": "full local suite before fixing one stale look-count expectation",
+  "stats": {
+    "startTime": "2026-11-30T08:58:20.442Z",
+    "duration": 427235.481,
+    "expected": 22,
+    "skipped": 1,
+    "unexpected": 1,
+    "flaky": 0
+  },
+  "tests": [
+    {
+      "file": "booth.spec.cjs",
+      "title": "camera, every effect, true PNG capture, mirror, local persistence and privacy",
+      "outcome": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 23253
+        }
+      ]
+    },
+    {
+      "file": "booth.spec.cjs",
+      "title": "four-shot strip, cancellation, double-click protection and safe deletion",
+      "outcome": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 31620
+        }
+      ]
+    },
+    {
+      "file": "booth.spec.cjs",
+      "title": "permission denial explains recovery and camera startup can be retried",
+      "outcome": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 9845
+        }
+      ]
+    },
+    {
+      "file": "booth.spec.cjs",
+      "title": "storage failure preserves an unsaved photo for retry; invalid payloads rejected",
+      "outcome": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 9978
+        }
+      ]
+    },
+    {
+      "file": "booth.spec.cjs",
+      "title": "GPU fallback still photographs; missing or disconnected camera cannot leave stale capture active",
+      "outcome": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 13410
+        }
+      ]
+    },
+    {
+      "file": "macos.spec.cjs",
+      "title": "macOS has native menus, camera privacy routing and Dock window recreation",
+      "outcome": "skipped",
+      "results": [
+        {
+          "status": "skipped",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "file": "masks.spec.cjs",
+      "title": "mask cutouts align to both eyes across crops and tilt; new effects animate and return to original at zero strength",
+      "outcome": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 2440
+        }
+      ]
+    },
+    {
+      "file": "masks.spec.cjs",
+      "title": "mask picker replaces only the mask, supports undo, and saves an exact composed photo with persistent settings",
+      "outcome": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 20628
+        }
+      ]
+    },
+    {
+      "file": "playroom.spec.cjs",
+      "title": "all 152 vector stickers and 24 frames render distinctly, catalog search and categories work",
+      "outcome": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 12702
+        }
+      ]
+    },
+    {
+      "file": "playroom.spec.cjs",
+      "title": "stickers drag, resize, rotate, undo and compose into exact PNG; scene persists",
+      "outcome": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 47499
+        }
+      ]
+    },
+    {
+      "file": "playroom.spec.cjs",
+      "title": "face tracking can recover after a model error by restarting the camera",
+      "outcome": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 11227
+        }
+      ]
+    },
+    {
+      "file": "playroom.spec.cjs",
+      "title": "offline face worker loads bundled model, locates a face and mirrors landmarks",
+      "outcome": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 1515
+        }
+      ]
+    },
+    {
+      "file": "playroom.spec.cjs",
+      "title": "four-shot strips include decorations in every panel, random look and compact editor remain usable",
+      "outcome": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 34615
+        }
+      ]
+    },
+    {
+      "file": "studio.spec.cjs",
+      "title": "five aspect ratios save their actual dimensions without stretching; focus view expands preview",
+      "outcome": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 17718
+        }
+      ]
+    },
+    {
+      "file": "studio.spec.cjs",
+      "title": "face anchors and offsets persist, track movement at every ratio and legacy scenes still load",
+      "outcome": "unexpected",
+      "results": [
+        {
+          "status": "failed",
+          "durationMs": 7414,
+          "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m41\u001b[39m\nReceived: \u001b[31m53\u001b[39m"
+        }
+      ]
+    },
+    {
+      "file": "studio.spec.cjs",
+      "title": "silent video records the composed frame, pauses, plays, seeks, exports and deletes",
+      "outcome": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 36932
+        }
+      ]
+    },
+    {
+      "file": "studio.spec.cjs",
+      "title": "audio is opt-in and released after recording; camera interruption saves the video",
+      "outcome": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 11901
+        }
+      ]
+    },
+    {
+      "file": "studio.spec.cjs",
+      "title": "recording save failure is retryable and malformed or unsolicited writes are rejected",
+      "outcome": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 18914
+        }
+      ]
+    },
+    {
+      "file": "studio.spec.cjs",
+      "title": "full HD encoding produces a decodable file and microphone denial leaves recording available",
+      "outcome": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 20042
+        }
+      ]
+    },
+    {
+      "file": "studio.spec.cjs",
+      "title": "high-resolution camera frames encode playable video at all five aspect ratios",
+      "outcome": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 6435
+        }
+      ]
+    },
+    {
+      "file": "studio.spec.cjs",
+      "title": "a failed video chunk is retried in order without losing the video header",
+      "outcome": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 8842
+        }
+      ]
+    },
+    {
+      "file": "wonder.spec.cjs",
+      "title": "36 creative shaders work across five crops, animate, respond to pointer position and return to neutral",
+      "outcome": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 1828
+        }
+      ]
+    },
+    {
+      "file": "wonder.spec.cjs",
+      "title": "creative filters, freeze, speed and pointer work; exact PNG and settings persist without stealing sticker drags",
+      "outcome": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 38648
+        }
+      ]
+    },
+    {
+      "file": "wonder.spec.cjs",
+      "title": "pointer-controlled spotlight movement is encoded into the actual recorded video",
+      "outcome": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 39015
+        }
+      ]
+    }
+  ]
+}

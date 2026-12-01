@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "version": "1.6.0-local.1",
+  "platform": "win32",
+  "arch": "x64",
+  "testHostArch": "x64",
+  "translated": false,
+  "packaged": true,
+  "title": "拾光相机 · SnapJoy",
+  "effects": 138,
+  "cameraOff": true,
+  "isolated": true,
+  "windowAPI": true,
+  "aspects": 5,
+  "microphoneOff": true,
+  "camera": {
+    "width": 1920,
+    "height": 1080,
+    "audioTracks": 0
+  },
+  "stickers": 152,
+  "masks": 32,
+  "looks": 52,
+  "frames": 24,
+  "creativeControls": {
+    "newEffects": 54,
+    "interactiveEffects": 12,
+    "speed": "1.5",
+    "frozen": true,
+    "focusReset": true,
+    "favoriteCount": 1,
+    "randomChanged": true,
+    "shuffleAvailable": true,
+    "studioStylesheet": true
+  },
+  "trackingStatus": "正在寻找人脸 · 贴纸暂固定，可拖动改为手动",
+  "recordedVideo": null,
+  "testSource": "simulated camera; short silent video only on ephemeral CI runner",
+  "checkedAt": "2026-12-01T12:25:21.622Z"
+}

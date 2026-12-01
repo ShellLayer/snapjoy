@@ -9,7 +9,7 @@ async function launch(width=1280,height=720){
   const env={...process.env,LUMI_TEST:'1',LUMI_TEST_DATA:dir};delete env.ELECTRON_RUN_AS_NODE;
   const app=await electron.launch({args:[root,'--use-fake-device-for-media-stream',...graphicsArgs],env,timeout:process.env.CI?90000:30000});
   try{
-  const page=await app.firstWindow();await expect(page.locator('.effect-card')).toHaveCount(84,{timeout:process.env.CI?60000:15000});
+  const page=await app.firstWindow();await expect(page.locator('.effect-card')).toHaveCount(138,{timeout:process.env.CI?60000:15000});
   await page.evaluate(({width,height})=>{
     const start=MediaRecorder.prototype.start;
     MediaRecorder.prototype.start=function(...args){
@@ -101,7 +101,7 @@ test('face anchors and offsets persist, track movement at every ratio and legacy
       return {distances,legacy:scene.nodes.length,legacyName:stickerById('food-7').name,emojiInCatalog:STICKERS.some(s=>s.emoji)};
     });
     expect(result.distances.every(d=>Math.abs(d-.1)<.00001)).toBeTruthy();expect(result.legacy).toBe(1);expect(result.legacyName).toBe('棒棒糖');expect(result.emojiInCatalog).toBe(false);
-    expect(await page.locator('#lookSelect option').count()).toBe(41);
+    expect(await page.locator('#lookSelect option').count()).toBe(53);
     await page.locator('#lookSelect').selectOption('8');await expect(page.locator('#placedCount')).toHaveText('3');
   }finally{await close(app);}
 });

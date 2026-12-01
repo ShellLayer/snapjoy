@@ -1,4 +1,6 @@
 import { EXTRA_EFFECTS, extraTransforms, extraColors } from './extra-effects.js';
+import { WONDER_EFFECTS, wonderHelpers, wonderTransforms, wonderColors } from './wonder-effects.js';
+import { PLAY_EFFECTS, playHelpers, playTransforms, playColors } from './play-effects.js';
 
 export const EFFECTS = [
   { id: 0, name: '原片', en: 'Original', category: 'style', description: '不加修饰，就很好看。', css: 'none' },
@@ -61,8 +63,10 @@ export const EFFECTS = [
   {"id": 57, "name": "铬金属", "en": "Chrome", "category": "art", "description": "银蓝金属的闪亮光泽。"},
   {"id": 58, "name": "彩虹光斑", "en": "Prism", "category": "art", "description": "让边缘散开一点彩虹光。"},
   {"id": 59, "name": "星河闪闪", "en": "Stardust", "category": "art", "description": "轻轻闪烁的星点，适合录小视频。"},
-  ...EXTRA_EFFECTS
-];
+  ...EXTRA_EFFECTS,
+  ...WONDER_EFFECTS,
+  ...PLAY_EFFECTS
+].map(effect => ({ ...effect, animated: effect.animated ?? [23,36,37,38,59,64,65,66,67,68,69,79,83].includes(effect.id) }));
 
 const vertexSource = [
   'attribute vec2 a_position;',
@@ -80,10 +84,13 @@ const fragmentSource = [
   'uniform int u_effect;',
   'uniform float u_time;',
   'uniform float u_aspect;',
+  'uniform vec2 u_focus;',
   'vec3 sampleAt(vec2 uv){uv.x=mix(uv.x,1.-uv.x,u_mirror);return texture2D(u_image,(clamp(uv,0.,1.)-.5)*u_crop+.5).rgb;}',
   'float lum(vec3 c){return dot(c,vec3(.299,.587,.114));}',
   'float random(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}',
   'vec3 rainbow(float t){return .5+.5*cos(6.28318*(t+vec3(0.,.333,.667)));}',
+  wonderHelpers,
+  playHelpers,
   'void main(){',
   'vec2 uv=v_uv; vec2 q=uv; float s=u_strength;',
   'vec2 p=(uv-.5)*2.;p.x*=u_aspect;float r=length(p);',
@@ -110,6 +117,8 @@ const fragmentSource = [
   'if(u_effect==46){q.x=.5+(uv.x-.5)*(1.-.45*s);}',
   'if(u_effect==47){q.y=.5+(uv.y-.5)*(1.-.45*s);}',
   extraTransforms,
+  wonderTransforms,
+  playTransforms,
   'vec3 c=sampleAt(q);vec3 outColor=c;float y=lum(c);',
   'if(u_effect==1){outColor=vec3(dot(c,vec3(.393,.769,.189)),dot(c,vec3(.349,.686,.168)),dot(c,vec3(.272,.534,.131)));outColor=mix(c,outColor,.55);outColor=(outColor-.5)*.9+.53;outColor+=vec3(.035,.005,-.025);outColor+=(random(uv*900.)-.5)*.065;outColor*=1.-.20*smoothstep(.25,.85,distance(uv,vec2(.5)));}',
   'if(u_effect==2){outColor=vec3(clamp((y-.5)*1.3+.5,0.,1.));}',
@@ -162,6 +171,8 @@ const fragmentSource = [
   "if(u_effect==58){float d=.012*length(uv-.5);outColor=vec3(sampleAt(q+vec2(d,0.)).r,c.g,sampleAt(q-vec2(d,0.)).b)+vec3(.03,.01,.04);}",
   "if(u_effect==59){vec2 tile=floor(uv*vec2(36.,36./u_aspect));vec2 f=fract(uv*vec2(36.,36./u_aspect))-.5;float spark=step(.95,random(tile))*max(0.,1.-length(f)*7.)*(.5+.5*sin(u_time*2.+random(tile)*30.));outColor=c*.94+vec3(.6,.45,.8)*spark;}",
   extraColors,
+  wonderColors,
+  playColors,
   'if(u_effect>=48)outColor=mix(c,outColor,s);',
   'gl_FragColor=vec4(clamp(outColor,0.,1.),1.);',
   '}'
@@ -189,7 +200,7 @@ export class EffectRenderer {
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]), gl.STATIC_DRAW);
     const position = gl.getAttribLocation(program, 'a_position');
     gl.enableVertexAttribArray(position); gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-    this.uniforms = Object.fromEntries(['u_crop','u_texel','u_mirror','u_strength','u_effect','u_time','u_aspect'].map((key) => [key, gl.getUniformLocation(program, key)]));
+    this.uniforms = Object.fromEntries(['u_crop','u_texel','u_mirror','u_strength','u_effect','u_time','u_aspect','u_focus'].map((key) => [key, gl.getUniformLocation(program, key)]));
     const texture = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -205,7 +216,7 @@ export class EffectRenderer {
     this.sourceRatio = width / height;
     gl.uniform2f(this.uniforms.u_texel, 1 / width, 1 / height);
   }
-  draw(effect, strength, mirror, width = this.canvas.width, height = this.canvas.height, time = 0) {
+  draw(effect, strength, mirror, width = this.canvas.width, height = this.canvas.height, time = 0, focus = {x:.5,y:.5}) {
     const gl = this.gl;
     if (this.canvas.width !== width || this.canvas.height !== height) { this.canvas.width = width; this.canvas.height = height; }
     const ratio=this.sourceRatio||4/3,target=width/height;
@@ -216,6 +227,8 @@ export class EffectRenderer {
     gl.uniform1f(this.uniforms.u_strength, strength);
     gl.uniform1f(this.uniforms.u_mirror, mirror ? 1 : 0);
     gl.uniform1f(this.uniforms.u_time, time);
+    // Pointer coordinates are top-down; WebGL texture coordinates are bottom-up.
+    gl.uniform2f(this.uniforms.u_focus, focus.x, 1 - focus.y);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
   }
 }

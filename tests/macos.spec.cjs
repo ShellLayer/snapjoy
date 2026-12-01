@@ -11,7 +11,7 @@ test('macOS has native menus, camera privacy routing and Dock window recreation'
   const app = await electron.launch({ args: [path.resolve(__dirname, '..')], env, timeout: process.env.CI ? 90000 : 30000 });
   try {
     const page = await app.firstWindow();
-    await expect(page.locator('.effect-card')).toHaveCount(84,{timeout:process.env.CI?60000:15000});
+    await expect(page.locator('.effect-card')).toHaveCount(138,{timeout:process.env.CI?60000:15000});
     await expect(page.locator('html')).toHaveClass(/platform-mac/);
     await expect(page.locator('.window-actions')).toBeHidden();
     await expect(page.locator('#helpCameraSettings')).toContainText('Mac 隐私设置');

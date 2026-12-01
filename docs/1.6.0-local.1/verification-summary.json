@@ -1,0 +1,37 @@
+{
+  "version": "1.6.0-local.1",
+  "date": "2026-12-01",
+  "platform": "win32-x64",
+  "baseCommit": "56c68496eabd3026e84f53c993b952e94f474bf3",
+  "fullRun": {
+    "startTime": "2026-12-01T12:22:34.049Z",
+    "duration": 535769.4630000001,
+    "expected": 26,
+    "skipped": 1,
+    "unexpected": 1,
+    "flaky": 0
+  },
+  "compactRecheck": {
+    "startTime": "2026-12-01T12:31:34.543Z",
+    "duration": 53825.46,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "uniqueFunctionalTestsPassed": 27,
+  "platformSkipped": 1,
+  "notes": [
+    "First full run failed only the legacy no-scroll editor layout assertion. Updated test verifies every compact editor control is visible, uncovered and usable, then passed in a separate recheck.",
+    "Windows packaged smoke does not save video to the user library; video encoding and playback were checked in isolated source tests."
+  ],
+  "layoutCases": 9,
+  "windowsPackageVerified": true,
+  "packagedRuntimeFilesMatch": true,
+  "packagedManifestMatches": true,
+  "shortcut": "./拾光相机.lnk",
+  "shortcutTarget": "./release/1.6.0-local.1/win-unpacked/拾光相机.exe",
+  "macOSBuildVerified": false,
+  "githubSynchronized": false,
+  "syncStatusScope": "Status recorded during local verification, before the subsequent GitHub source sync."
+}

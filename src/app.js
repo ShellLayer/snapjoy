@@ -4,6 +4,7 @@ import { STICKERS, STICKER_CATEGORIES, FRAMES, ANCHORS, DecorationScene, sticker
 import { FaceTracker } from './face-tracker.js';
 import { ASPECTS, outputSize } from './capture-settings.js';
 import { BoothRecorder } from './recorder.js';
+import { EffectClock } from './effect-clock.js';
 
 const $ = (id) => document.getElementById(id);
 hydrateIcons();
@@ -24,8 +25,16 @@ const thumbCanvas = document.createElement('canvas');
 let renderer, thumbRenderer, basicMode = false;
 let activeStream = null, cameraRequest = 0, connecting = false, running = false;
 let animation = 0, lastFrame = 0, lastThumbnails = 0;
+let thumbnailRequest = 0;
 let category = 'all', photos = [], selectedPhotoId = null, captureTask = null;
 let panel = 'effects', stickerCategory = 'all', drag = null;
+let effectDrag = null;
+let favoritesOnly = false;
+const favorites = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem('lumi:favorite-effects:v1') || '[]');
+  if (Array.isArray(saved)) saved.filter(id => EFFECTS.some(e => e.id === id)).forEach(id => favorites.add(id));
+} catch {}
 let pendingPhoto = null, toastTimeout, galleryAvailable = true;
 const thumbnails = new Map();
 const decorationCanvas = $('decorationCanvas');
@@ -37,7 +46,7 @@ const scene = new DecorationScene(() => {
 });
 try { scene.restore(JSON.parse(localStorage.getItem('lumi:scene:v1') || '{}')); } catch {}
 const tracker = new FaceTracker((face) => { scene.face = face; updateFaceStatus(); drawDecorations(); }, updateFaceStatus);
-const settings = { effect: 0, intensity: 75, mirror: true, timer: 3, mode: 'single', grid: false, aspect:'16:9', size:0 };
+const settings = { effect: 0, intensity: 75, mirror: true, timer: 3, mode: 'single', stripShuffle:false, grid: false, aspect:'16:9', size:0, speed:1, freeze:reduceMotion, focus:{x:.5,y:.5} };
 try {
   const saved = JSON.parse(localStorage.getItem('lumi:settings') || '{}');
   if (EFFECTS.some((e) => e.id === saved.effect)) settings.effect = saved.effect;
@@ -45,10 +54,15 @@ try {
   if (typeof saved.mirror === 'boolean') settings.mirror = saved.mirror;
   if ([0,3,5,10].includes(saved.timer)) settings.timer = saved.timer;
   if (['single','strip','video'].includes(saved.mode)) settings.mode = saved.mode;
+  if (typeof saved.stripShuffle === 'boolean') settings.stripShuffle = saved.stripShuffle;
   if (ASPECTS[saved.aspect]) settings.aspect=saved.aspect;
   if ([0,640,1280,1920,3840].includes(saved.size)) settings.size=saved.size;
   if (typeof saved.grid === 'boolean') settings.grid = saved.grid;
+  if ([.5,1,1.5,2].includes(saved.speed)) settings.speed = saved.speed;
+  if (typeof saved.freeze === 'boolean') settings.freeze = saved.freeze || reduceMotion;
+  if (Number.isFinite(saved.focus?.x) && Number.isFinite(saved.focus?.y)) settings.focus = {x:Math.min(1,Math.max(0,saved.focus.x)),y:Math.min(1,Math.max(0,saved.focus.y))};
 } catch { /* A corrupt preference must never prevent opening the camera. */ }
+const effectClock = new EffectClock(settings.speed, settings.freeze);
 const recorder = new BoothRecorder(api, tick => {if(tick)$('recordingTime').textContent=formatTime(recorder.elapsed);else updateControls();}, result => { photos.unshift(result);renderGallery();toast('视频已保存到本地相册。'); }, (error,retry=false)=>toast(error.message,true,retry));
 const formatTime=seconds=>Math.floor(seconds/60).toString().padStart(2,'0')+':'+Math.floor(seconds%60).toString().padStart(2,'0');
 const persist = () => { try { localStorage.setItem('lumi:settings', JSON.stringify(settings)); } catch {} };
@@ -96,6 +110,7 @@ function setCameraStatus(label, active) {
 }
 function updateControls() {
   const busy = !!captureTask || recorder.busy;
+  const activeEffect = captureTask?.effect ?? settings.effect;
   const recording = ['recording','paused'].includes(recorder.state);
   $('shutter').disabled = recording ? false : !running || busy || !galleryAvailable || !!pendingPhoto || !!recorder.pending;
   $('shutter').classList.toggle('recording',recording);
@@ -103,6 +118,9 @@ function updateControls() {
   $('shutter').title=recording?'停止录像并保存（空格键）':settings.mode==='video'?'开始录像（空格键）':'拍照（空格键）';
   $('shutter').querySelector('span').innerHTML=icon(settings.mode==='video'?'video':'camera');
   $('audioControl').hidden=settings.mode!=='video';
+  $('stripShuffleControl').hidden=settings.mode!=='strip';
+  $('stripShuffle').checked=settings.stripShuffle;
+  $('stripShuffle').disabled=busy;
   $('recordAudio').disabled=busy;
   $('timerSelect').closest('label').hidden=settings.mode==='video';
   $('recordingHud').hidden=!recorder.busy;
@@ -121,16 +139,33 @@ function updateControls() {
   $('timerSelect').disabled = busy;
   $('mirrorButton').disabled = busy;
   $('intensity').disabled = busy || settings.effect === 0;
-  $('intensityValue').textContent = settings.effect === 0 ? '原片' : settings.intensity + '%';
+  $('intensityValue').textContent = activeEffect === 0 ? '原片' : settings.intensity + '%';
   $('mirrorButton').setAttribute('aria-pressed', String(settings.mirror));
   $('mirrorButton').classList.toggle('selected', settings.mirror);
   $('gridButton').setAttribute('aria-pressed', String(settings.grid));
   $('gridOverlay').hidden = !settings.grid || !running;
   $('previewHud').hidden = !running;
   decorationCanvas.hidden = !running;
-  $('activeEffectBadge').textContent = EFFECTS[settings.effect].name;
-  $('effectDescription').textContent = EFFECTS[settings.effect].description;
-  $('shutterHint').textContent = recorder.busy ? '空格结束 · 最长 10 分钟' : settings.mode==='video' ? '录下你的造型 · 最长 10 分钟' : busy ? '正在留住这一刻…' : settings.mode === 'strip' ? '连拍四张 · 合成照片条' : '按空格键拍照';
+  $('activeEffectBadge').textContent = EFFECTS[activeEffect].name;
+  $('effectDescription').textContent = EFFECTS[activeEffect].description;
+  const effect = EFFECTS[activeEffect];
+  $('favoriteEffect').disabled=busy;
+  $('favoriteEffect').textContent=favorites.has(activeEffect)?'★ 已收藏':'☆ 收藏当前';
+  $('favoriteEffect').setAttribute('aria-pressed',String(favorites.has(activeEffect)));
+  $('favoriteFilter').textContent='★ 收藏 '+favorites.size;
+  $('favoriteFilter').setAttribute('aria-pressed',String(favoritesOnly));
+  $('surpriseEffect').disabled=busy || !filteredEffects().some(e=>e.id!==settings.effect && (!basicMode || e.css));
+  const motionBusy = !!captureTask || ['starting','saving'].includes(recorder.state);
+  $('motionControls').hidden = !effect.animated || basicMode;
+  $('motionSpeed').value = String(settings.speed);
+  $('motionSpeed').disabled = motionBusy;
+  $('freezeEffect').disabled = motionBusy;
+  $('freezeEffect').textContent = settings.freeze ? '继续动画' : '定格动画';
+  $('freezeEffect').setAttribute('aria-pressed', String(settings.freeze));
+  $('focusControls').hidden = !effect.interactive || basicMode;
+  $('resetEffectFocus').disabled = motionBusy;
+  decorationCanvas.classList.toggle('interactive-effect', !!effect.interactive && panel === 'effects');
+  $('shutterHint').textContent = recorder.busy ? '空格结束 · 最长 10 分钟' : settings.mode==='video' ? '录下你的造型 · 最长 10 分钟' : busy ? '正在留住这一刻…' : settings.mode === 'strip' ? settings.stripShuffle?'四张不同特效 · 惊喜照片条':'连拍四张 · 合成照片条' : '按空格键拍照';
   document.querySelectorAll('.mode-button').forEach((button) => {
     button.disabled = busy;
     const active = button.dataset.mode === settings.mode;
@@ -139,16 +174,35 @@ function updateControls() {
   });
   document.querySelectorAll('.effect-card').forEach((button) => {
     button.disabled = busy || (basicMode && !EFFECTS[Number(button.dataset.effect)].css);
-    button.classList.toggle('active', Number(button.dataset.effect) === settings.effect);
-    button.setAttribute('aria-pressed', String(Number(button.dataset.effect) === settings.effect));
+    button.classList.toggle('active', Number(button.dataset.effect) === activeEffect);
+    button.setAttribute('aria-pressed', String(Number(button.dataset.effect) === activeEffect));
   });
   updateDecorControls();
 }
 
-function buildEffects() {
-  const grid = $('effectGrid'); grid.replaceChildren(); thumbnails.clear();
+function filteredEffects() {
   const query = $('catalogSearch').value.trim().toLowerCase();
-  EFFECTS.filter((effect) => (category === 'all' || effect.category === category) && (effect.name + ' ' + effect.en).toLowerCase().includes(query)).forEach((effect) => {
+  return EFFECTS.filter(effect => (!favoritesOnly || favorites.has(effect.id)) &&
+    (category === 'all' || effect.category === category || (category === 'new' && effect.fresh) || (category === 'animated' && effect.animated)) &&
+    (effect.name + ' ' + effect.en + ' ' + effect.description + ' ' + (effect.keywords || '')).toLowerCase().includes(query));
+}
+function chooseEffects(pool, count) {
+  const shuffled = pool.slice();
+  for (let i=shuffled.length-1;i>0;i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+  }
+  return shuffled.slice(0,count);
+}
+function selectEffect(id) {
+  if(captureTask || recorder.busy)return;
+  settings.effect=id;persist();updateControls();queueThumbnails();
+  if(running)renderMain();
+}
+function buildEffects() {
+  document.querySelector('.effect-scroll').scrollTop=0;
+  const grid = $('effectGrid'); grid.replaceChildren(); thumbnails.clear();
+  filteredEffects().forEach((effect) => {
     const button = document.createElement('button');
     button.className = 'effect-card';
     button.dataset.effect = effect.id;
@@ -158,29 +212,38 @@ function buildEffects() {
     const canvas = document.createElement('canvas'); canvas.width = 240; canvas.height = 180;
     canvas.setAttribute('aria-hidden', 'true'); thumb.append(canvas);
     const check = document.createElement('span'); check.className = 'effect-check'; check.innerHTML = icon('check'); thumb.append(check);
+    if (effect.interactive || effect.animated || effect.fresh) {
+      const badge = document.createElement('span'); badge.className = 'effect-kind';
+      badge.textContent = effect.interactive ? '可互动' : effect.animated ? '会动' : '新';
+      thumb.append(badge);
+    }
     const label = document.createElement('span'); label.className = 'effect-card-label'; label.textContent = effect.name;
     const en = document.createElement('small'); en.textContent = effect.en; label.append(en);
     button.append(thumb, label); grid.append(button);
     thumbnails.set(effect.id, canvas);
-    button.addEventListener('click', () => {
-      settings.effect = effect.id; persist(); updateControls();
-      if (running) renderMain();
-    });
+    button.addEventListener('click', () => selectEffect(effect.id));
   });
-  updateControls(); renderThumbnails();
+  updateControls(); renderThumbnails(); updateCatalogEmpty();
 }
 function renderThumbnails() {
   if (panel !== 'effects') return;
+  const scrollRect = document.querySelector('.effect-scroll').getBoundingClientRect();
+  if (!scrollRect.height) return;
   const source = running && video.readyState >= 2 ? video : sample;
   thumbRenderer.upload(source);
-  const scrollRect = document.querySelector('.effect-scroll').getBoundingClientRect();
+  const effectTime = effectClock.sample();
   for (const [id, target] of thumbnails) {
     const rect = target.getBoundingClientRect();
-    if (running && (rect.bottom < scrollRect.top || rect.top > scrollRect.bottom)) continue;
-    thumbRenderer.draw(id, settings.intensity / 100, running && settings.mirror, 240, 180, reduceMotion ? 0 : performance.now()/1000);
+    if (!rect.height || rect.bottom < scrollRect.top || rect.top > scrollRect.bottom) continue;
+    thumbRenderer.draw(id, settings.intensity / 100, running && settings.mirror, 240, 180, effectTime);
     target.getContext('2d').drawImage(thumbRenderer.canvas, 0, 0, 240, 180);
   }
 }
+function queueThumbnails() {
+  if (thumbnailRequest) return;
+  thumbnailRequest = requestAnimationFrame(() => {thumbnailRequest=0;if(thumbRenderer)renderThumbnails();});
+}
+document.querySelector('.effect-scroll').addEventListener('scroll',queueThumbnails,{passive:true});
 function resolution() {
   const max=settings.mode==='video'||settings.mode==='strip'?1920:3840;
   // H.264 Level 4 supports 1080p, but not a 1920 x 1920 square. Keep every
@@ -198,7 +261,7 @@ function renderMain() {
   if (!running || video.readyState < 2) return;
   renderer.upload(video);
   const [width, height] = resolution();
-  renderer.draw(settings.effect, settings.intensity / 100, settings.mirror, width, height, reduceMotion ? 0 : performance.now()/1000);
+  renderer.draw(captureTask?.effect ?? settings.effect, settings.intensity / 100, settings.mirror, width, height, effectClock.sample(), settings.focus);
   scene.aspect=width/height;
   drawDecorations();
   recorder.paint(preview,scene);
@@ -377,13 +440,19 @@ async function capture() {
   const task = { cancelled: false }; captureTask = task;
   updateControls(); $('cancelCapture').hidden = false;
   const count = settings.mode === 'strip' ? 4 : 1;
+  const shuffle = count===4 && settings.stripShuffle;
+  // Temporary shot effects belong to this capture, never to persisted preferences.
+  const shotEffects = shuffle
+    ? chooseEffects(EFFECTS.filter(e=>e.id!==0 && (!basicMode || e.css)),4).map(e=>e.id)
+    : Array(count).fill(settings.effect);
   $('burstProgress').hidden = count === 1;
   $('burstProgress').innerHTML = '<i></i>'.repeat(count);
   const frames = [];
   try {
     for (let i = 0; i < count; i++) {
-      const seconds = i === 0 ? settings.timer : Math.max(1, settings.timer);
-      await countdown(seconds, count > 1 ? '第 ' + (i+1) + ' / 4 张 · 换个表情吧' : '准备好，留住这一刻', task);
+      task.effect=shotEffects[i];updateControls();renderMain();
+      const seconds = i === 0 && !shuffle ? settings.timer : Math.max(1, settings.timer);
+      await countdown(seconds, count > 1 ? '第 ' + (i+1) + ' / 4 张 · ' + (settings.stripShuffle?EFFECTS[task.effect].name:'换个表情吧') : '准备好，留住这一刻', task);
       if (task.cancelled || !running) throw new Error('cancelled');
       frames.push(captureFrame());
       $('burstProgress').children[i].classList.add('done');
@@ -391,7 +460,7 @@ async function capture() {
     }
     const output = count > 1 ? makeStrip(frames) : frames[0];
     pendingPhoto = {
-      data: output.toDataURL('image/png'), effect: EFFECTS[settings.effect].name, mode: settings.mode,
+      data: output.toDataURL('image/png'), effect: [...new Set(shotEffects)].map(id=>EFFECTS[id].name).join('·'), mode: settings.mode,
       stickers: scene.nodes.map(n=>stickerById(n.stickerId).name),
       frame: scene.frame==='none' ? '' : FRAMES.find(f=>f.id===scene.frame).name
     };
@@ -401,7 +470,7 @@ async function capture() {
     toast(error.message === 'cancelled' ? '已取消拍摄。' : error.message, error.message !== 'cancelled');
   } finally {
     $('countdownOverlay').hidden = true; $('cancelCapture').hidden = true; $('burstProgress').hidden = true;
-    captureTask = null; updateControls();
+    captureTask = null; updateControls(); if(running)renderMain();
   }
 }
 
@@ -486,7 +555,36 @@ $('intensity').addEventListener('input', (e) => {
   persist();
 });
 $('timerSelect').value = settings.timer;
+function updateEffectPlayback() {
+  effectClock.configure(settings.speed, settings.freeze);
+  persist(); updateControls(); renderThumbnails(); if (running) renderMain();
+}
+$('motionSpeed').addEventListener('change', () => {
+  settings.speed = Number($('motionSpeed').value); updateEffectPlayback();
+});
+$('freezeEffect').addEventListener('click', () => {
+  settings.freeze = !settings.freeze; updateEffectPlayback();
+  toast(settings.freeze ? '动画已定格，摄像头仍实时取景。' : '动画继续播放。');
+});
+$('resetEffectFocus').addEventListener('click', () => {
+  settings.focus = {x:.5,y:.5}; persist(); if (running) renderMain();
+});
 $('timerSelect').addEventListener('change', (e) => { settings.timer = Number(e.target.value); persist(); });
+$('stripShuffle').addEventListener('change', () => {if(captureTask||recorder.busy)return;settings.stripShuffle=$('stripShuffle').checked;persist();updateControls();});
+$('favoriteEffect').addEventListener('click', () => {
+  if(captureTask||recorder.busy)return;
+  if(favorites.has(settings.effect))favorites.delete(settings.effect);else favorites.add(settings.effect);
+  try {localStorage.setItem('lumi:favorite-effects:v1',JSON.stringify([...favorites]));} catch {}
+  if(favoritesOnly)buildEffects();else updateControls();
+});
+$('favoriteFilter').addEventListener('click', () => {favoritesOnly=!favoritesOnly;buildEffects();});
+$('surpriseEffect').addEventListener('click', () => {
+  if(captureTask||recorder.busy)return;
+  const [next]=chooseEffects(filteredEffects().filter(e=>e.id!==settings.effect && (!basicMode || e.css)),1);
+  if(!next)return;selectEffect(next.id);
+  document.querySelector('[data-effect="'+next.id+'"]')?.scrollIntoView({block:'nearest'});
+  toast('试试「'+next.name+'」');
+});
 $('mirrorButton').addEventListener('click', () => { settings.mirror = !settings.mirror; tracker.reset(); persist(); updateControls(); renderThumbnails(); if (running) renderMain(); });
 $('gridButton').addEventListener('click', () => { settings.grid = !settings.grid; persist(); updateControls(); });
 document.querySelectorAll('.mode-button').forEach((button) => button.addEventListener('click', () => { settings.mode = button.dataset.mode;if(settings.mode!=='single'&&settings.size>1920){settings.size=1920;$('sizeSelect').value='1920';}persist();updateControls(); }));
@@ -573,7 +671,7 @@ function resizeViewfinder() {
   decorationCanvas.style.left = (width-displayedWidth)/2 + 'px';
   decorationCanvas.style.top = (height-displayedHeight)/2 + 'px';
 }
-new ResizeObserver(resizeViewfinder).observe($('viewfinder'));
+new ResizeObserver(()=>{resizeViewfinder();queueThumbnails();}).observe($('viewfinder'));
 
 function drawDecorations() {
   if (!running) return;
@@ -627,6 +725,7 @@ function updateDecorControls() {
 function updateCatalogEmpty() {
   const id=panel==='effects'?'effectGrid':panel==='stickers'?'stickerGrid':'frameGrid';
   $('noCatalogResults').hidden=$(id).children.length>0;
+  $('noCatalogResults').textContent=panel==='effects'&&favoritesOnly?'这里还没有匹配的收藏。试试其他分类，或关闭收藏筛选。':'没找到，换个关键词试试。';
 }
 function buildStickers() {
   const query=$('catalogSearch').value.trim().toLowerCase();
@@ -662,8 +761,9 @@ function buildFrames() {
 }
 function switchPanel(next) {
   panel=next;$('catalogSearch').value='';
+  $('libraryShortcuts').hidden=next!=='effects';
   $('maskHint').hidden=next!=='stickers'||stickerCategory!=='masks';
-  $('catalogSearch').placeholder=next==='effects'?'搜索特效，例如：雪花、泡泡':next==='stickers'?'搜索贴纸或面具，例如：狐狸、机器人':'搜索相框，例如：生日';
+  $('catalogSearch').placeholder=next==='effects'?'搜索特效，例如：星空、纸艺、互动':next==='stickers'?'搜索贴纸或面具，例如：狐狸、机器人':'搜索相框，例如：生日';
   document.querySelectorAll('[data-panel]').forEach(b=>{b.classList.toggle('active',b.dataset.panel===next);b.setAttribute('aria-pressed',String(b.dataset.panel===next));});
   for(const [id,show] of [['effectTabs',next==='effects'],['stickerTabs',next==='stickers'],['effectGrid',next==='effects'],['stickerGrid',next==='stickers'],['frameGrid',next==='frames'],['effectSettings',next==='effects'],['stickerSettings',next==='stickers'],['frameSettings',next==='frames']])$(id).hidden=!show;
   document.querySelector('.effect-scroll').scrollTop=0;
@@ -694,7 +794,7 @@ for(const [id,method] of [['removeSticker','remove'],['clearStickers','clear'],[
 $('resetLook').addEventListener('click',()=>{
   if(captureTask||recorder.busy)return;
   scene.remember();scene.nodes=[];scene.frame='none';scene.selected=null;scene.changed();
-  settings.effect=0;settings.intensity=75;$('intensity').value=75;persist();updateControls();renderThumbnails();if(running)renderMain();
+  settings.effect=0;settings.intensity=75;settings.speed=1;settings.freeze=reduceMotion;settings.focus={x:.5,y:.5};effectClock.configure(settings.speed,settings.freeze);$('intensity').value=75;persist();updateControls();renderThumbnails();if(running)renderMain();
   toast('已恢复原片，可以重新搭配啦。');
 });
 const looks=[
@@ -737,7 +837,19 @@ const looks=[
   ['彩蝶舞会',54,'garden',['mask-butterfly']],
   ['金羽庆典',65,'festival',['mask-phoenix']],
   ['冰晶冒险',66,'winter',['mask-ice']],
-  ['彩铃马戏团',65,'birthday',['mask-carnival']]
+  ['彩铃马戏团',65,'birthday',['mask-carnival']],
+  ['极光雪鹿',84,'winter',['mask-deer']],
+  ['银河快递员',85,'space',['astronaut','prop-paint-stars']],
+  ['水母潜水员',86,'ocean',['mask-diver']],
+  ['蝴蝶邮差',87,'botanical',['mask-butterfly']],
+  ['云端旅行家',88,'clouds',['prop-eyewear-aviator','prop-accessories-scarf']],
+  ['雨天书店',89,'film',['prop-eyewear-round']],
+  ['灯会小狐狸',92,'festival',['mask-fox']],
+  ['蒲公英仙子',95,'garden',['prop-magic-tiara','prop-magic-wings']],
+  ['纸雕小兔',96,'scrapbook',['mask-rabbit']],
+  ['复古印刷所',98,'film',['prop-eyewear-round','prop-accessories-french']],
+  ['积木机器人',103,'arcade',['mask-robot']],
+  ['传送门来客',117,'neon',['mask-alien']]
 ];
 looks.forEach(([name],i)=>$('lookSelect').add(new Option(name,String(i))));
 function applyLook(index){
@@ -747,20 +859,28 @@ function applyLook(index){
   const previous=scene.snapshot(),history=scene.history.slice();
   scene.nodes=[];scene.frame=frame;stickers.forEach(id=>scene.add(id));
   scene.selected=null;scene.history=[...history,previous].slice(-30);scene.changed();
-  settings.effect=basicMode&&!EFFECTS[effect].css?0:effect;settings.intensity=85;$('intensity').value=85;
+  settings.effect=basicMode&&!EFFECTS[effect].css?0:effect;settings.intensity=85;settings.focus={x:.5,y:.5};$('intensity').value=85;
   $('lookSelect').value=String(index);persist();updateControls();renderThumbnails();if(running)renderMain();toast(name+'已准备好，配饰可以继续微调。');
 }
 $('lookSelect').addEventListener('change',()=>{if($('lookSelect').value!=='')applyLook(Number($('lookSelect').value));});
 $('randomLook').addEventListener('click',()=>applyLook(Math.floor(Math.random()*looks.length)));
 const point=(event)=>{const r=decorationCanvas.getBoundingClientRect();return {x:(event.clientX-r.left)/r.width,y:(event.clientY-r.top)/r.height};};
 decorationCanvas.addEventListener('pointerdown',(event)=>{
-  if(!running||captureTask||recorder.busy||event.button!==0)return;
+  if(!running||captureTask||event.button!==0)return;
   const start=point(event),node=scene.hit(start.x,start.y);
+  if(EFFECTS[settings.effect].interactive && panel==='effects' && !node && (!recorder.busy || ['recording','paused'].includes(recorder.state))){
+    effectDrag=event.pointerId;settings.focus={x:Math.min(1,Math.max(0,start.x)),y:Math.min(1,Math.max(0,start.y))};
+    decorationCanvas.setPointerCapture(event.pointerId);event.preventDefault();return;
+  }
+  if(recorder.busy)return;
   scene.selected=node?.uid||null;
   if(node){const placement=scene.placement(node);drag={start,node,placement,moved:false};decorationCanvas.setPointerCapture(event.pointerId);if(panel!=='stickers')switchPanel('stickers');}
   updateDecorControls();drawDecorations();
 });
 decorationCanvas.addEventListener('pointermove',(event)=>{
+  if(effectDrag===event.pointerId){
+    const now=point(event);settings.focus={x:Math.min(1,Math.max(0,now.x)),y:Math.min(1,Math.max(0,now.y))};return;
+  }
   if(!drag||captureTask||recorder.busy)return;
   const now=point(event),dx=now.x-drag.start.x,dy=now.y-drag.start.y;
   if(!drag.moved&&Math.hypot(dx,dy)<.008)return;
@@ -768,6 +888,9 @@ decorationCanvas.addEventListener('pointermove',(event)=>{
   Object.assign(drag.node,{follow:false,x:Math.min(1,Math.max(0,drag.placement.x+dx)),y:Math.min(1,Math.max(0,drag.placement.y+dy)),width:Math.min(.95,drag.placement.width),rotation:drag.placement.rotation,scale:1});
   updateDecorControls();drawDecorations();
 });
-for(const eventName of ['pointerup','pointercancel','lostpointercapture'])decorationCanvas.addEventListener(eventName,()=>{if(drag?.moved)scene.changed();drag=null;});
+for(const eventName of ['pointerup','pointercancel','lostpointercapture'])decorationCanvas.addEventListener(eventName,event=>{
+  if(effectDrag===event.pointerId){effectDrag=null;persist();}
+  if(drag?.moved)scene.changed();drag=null;
+});
 $('effectTotal').textContent=EFFECTS.length;$('stickerTotal').textContent=STICKERS.length;$('frameTotal').textContent=FRAMES.length-1;
 initializeRenderers(); buildEffects(); loadGallery(); updateDecorControls();

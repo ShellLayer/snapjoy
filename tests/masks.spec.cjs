@@ -5,7 +5,7 @@ const {graphicsArgs}=require('../tools/test-graphics.cjs');
 async function launch(dir){
   const env={...process.env,LUMI_TEST:'1',LUMI_TEST_DATA:dir};delete env.ELECTRON_RUN_AS_NODE;
   const app=await electron.launch({args:[root,'--use-fake-device-for-media-stream',...graphicsArgs],env,timeout:process.env.CI?90000:30000});
-  try{const page=await app.firstWindow();await expect(page.locator('.effect-card')).toHaveCount(84,{timeout:process.env.CI?60000:15000});return {app,page};}
+  try{const page=await app.firstWindow();await expect(page.locator('.effect-card')).toHaveCount(138,{timeout:process.env.CI?60000:15000});return {app,page};}
   catch(error){await app.close();throw error;}
 }
 
@@ -62,7 +62,7 @@ test('mask picker replaces only the mask, supports undo, and saves an exact comp
     await page.locator('#undoSticker').click();expect(await ids()).toEqual(['bunny','mask-cat']);
     await page.getByRole('button',{name:'添加奶油猫咪面具',exact:true}).click();await page.locator('#followFace').uncheck();
     await page.locator('#stickerSize').fill('42');await page.locator('#stickerRotation').fill('12');
-    await expect(page.locator('#lookSelect option')).toHaveCount(41);
+    await expect(page.locator('#lookSelect option')).toHaveCount(53);
     await page.locator('#startCamera').click();await expect(page.locator('#cameraStatus')).toHaveText('正在取景');
     await page.locator('#sizeSelect').selectOption('640');await page.locator('#aspectSelect').selectOption('4:3');await page.locator('#timerSelect').selectOption('0');
     await page.locator('#cameraVideo').evaluate(async video=>{

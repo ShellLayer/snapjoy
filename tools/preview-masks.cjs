@@ -26,7 +26,7 @@ const root=path.resolve(__dirname,'..');
       const masks=canvas.toDataURL('image/png');
       base(1456,952,'SnapJoy · 24 种新增实时特效','动态氛围 × 艺术画风 × 搞怪变形  /  所有效果可调强度、拍照和录制视频');
       const renderer=new EffectRenderer(document.createElement('canvas'));renderer.upload(createSample());
-      EFFECTS.filter(e=>e.id>=60).forEach((def,i)=>{
+      EFFECTS.filter(e=>e.id>=60 && e.id<84).forEach((def,i)=>{
         const px=24+i%6*237,py=110+Math.floor(i/6)*207;
         renderer.draw(def.id,.9,false,222,166,2);x.drawImage(renderer.canvas,px,py);
         x.fillStyle='#5b6854';x.textAlign='center';x.font='14px "Microsoft YaHei"';x.fillText(def.name,px+111,py+189);

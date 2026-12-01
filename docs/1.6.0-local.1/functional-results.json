@@ -1,0 +1,1177 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      ".\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--reporter=line,json"
+    ],
+    "configFile": ".\\playwright.config.cjs",
+    "rootDir": "./tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "./test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "./tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": ".\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": ".\\tests",
+        "snapshotDir": ".\\tests",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 60000,
+        "use": {
+          "trace": "retain-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "booth.spec.cjs",
+      "file": "booth.spec.cjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "camera, every effect, true PNG capture, mirror, local persistence and privacy",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 28973,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T12:22:35.013Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a556de4087ff503e73da-fd88c4616a030beafbaa",
+          "file": "booth.spec.cjs",
+          "line": 29,
+          "column": 1
+        },
+        {
+          "title": "four-shot strip, cancellation, double-click protection and safe deletion",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 39771,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T12:23:04.025Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a556de4087ff503e73da-1d428c0842f4e9c2c308",
+          "file": "booth.spec.cjs",
+          "line": 105,
+          "column": 1
+        },
+        {
+          "title": "permission denial explains recovery and camera startup can be retried",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14543,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T12:23:43.804Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a556de4087ff503e73da-3950e33328560394660c",
+          "file": "booth.spec.cjs",
+          "line": 146,
+          "column": 1
+        },
+        {
+          "title": "storage failure preserves an unsaved photo for retry; invalid payloads rejected",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14084,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T12:23:58.354Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a556de4087ff503e73da-af3ef4ec9714f8d2ab76",
+          "file": "booth.spec.cjs",
+          "line": 180,
+          "column": 1
+        },
+        {
+          "title": "GPU fallback still photographs; missing or disconnected camera cannot leave stale capture active",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 15560,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T12:24:12.447Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a556de4087ff503e73da-cd932fc72e17a0f6d441",
+          "file": "booth.spec.cjs",
+          "line": 215,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "discovery.spec.cjs",
+      "file": "discovery.spec.cjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "favorites combine with search and category; random excludes the current effect and favorites survive restart",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 24888,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T12:24:28.036Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "521ba2e4d180c9f72ac0-dc4bee0c4dceb6a32d2d",
+          "file": "discovery.spec.cjs",
+          "line": 102,
+          "column": 1
+        },
+        {
+          "title": "surprise strip captures four actual distinct effects, saves their exact frames and restores unchanged preferences",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 18852,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T12:24:52.933Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "521ba2e4d180c9f72ac0-165f362868c8bf86aaf3",
+          "file": "discovery.spec.cjs",
+          "line": 139,
+          "column": 1
+        },
+        {
+          "title": "cancel discards an incomplete strip; failed save restores the effect and retries the identical completed photo",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 25781,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T12:25:11.792Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "521ba2e4d180c9f72ac0-ca38b9fbdfdebaea0e2d",
+          "file": "discovery.spec.cjs",
+          "line": 163,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "macos.spec.cjs",
+      "file": "macos.spec.cjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "macOS has native menus, camera privacy routing and Dock window recreation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "Native macOS integration",
+                  "location": {
+                    "file": ".\\tests\\macos.spec.cjs",
+                    "line": 7,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "skipped",
+                  "duration": 1,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T12:25:37.586Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "Native macOS integration",
+                      "location": {
+                        "file": ".\\tests\\macos.spec.cjs",
+                        "line": 7,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "af6bba56ccb7662feb22-a73e4add6a91cefe60c8",
+          "file": "macos.spec.cjs",
+          "line": 6,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "masks.spec.cjs",
+      "file": "masks.spec.cjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "mask cutouts align to both eyes across crops and tilt; new effects animate and return to original at zero strength",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5151,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T12:25:37.598Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "924d1f88568f3e125192-5e0e74b68e1c8f4894f1",
+          "file": "masks.spec.cjs",
+          "line": 12,
+          "column": 1
+        },
+        {
+          "title": "mask picker replaces only the mask, supports undo, and saves an exact composed photo with persistent settings",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 23485,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T12:25:42.755Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "924d1f88568f3e125192-5b3a849976d4b8c3706b",
+          "file": "masks.spec.cjs",
+          "line": 49,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "play-effects.spec.cjs",
+      "file": "play-effects.spec.cjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "18 play effects render across five crops, preserve neutral strength and follow their motion and pointer controls",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2883,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T12:26:06.247Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "635fb9ad72f67c361382-92cf27ce2fb269f6287b",
+          "file": "play-effects.spec.cjs",
+          "line": 7,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "playroom.spec.cjs",
+      "file": "playroom.spec.cjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "all 152 vector stickers and 24 frames render distinctly, catalog search and categories work",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 16178,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T12:26:09.137Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a4141fc10f593bf302c-7cb6eae3384cfce8bd5d",
+          "file": "playroom.spec.cjs",
+          "line": 24,
+          "column": 1
+        },
+        {
+          "title": "stickers drag, resize, rotate, undo and compose into exact PNG; scene persists",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 47951,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T12:26:25.319Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a4141fc10f593bf302c-5c71e5babb924bb0ae66",
+          "file": "playroom.spec.cjs",
+          "line": 59,
+          "column": 1
+        },
+        {
+          "title": "face tracking can recover after a model error by restarting the camera",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12354,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T12:27:13.274Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a4141fc10f593bf302c-e7a64fe98eee776c44a8",
+          "file": "playroom.spec.cjs",
+          "line": 117,
+          "column": 1
+        },
+        {
+          "title": "offline face worker loads bundled model, locates a face and mirrors landmarks",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1948,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T12:27:25.633Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a4141fc10f593bf302c-526b99c8a464ae5fbceb",
+          "file": "playroom.spec.cjs",
+          "line": 144,
+          "column": 1
+        },
+        {
+          "title": "four-shot strips include decorations in every panel, random look and compact editor remain usable",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 27617,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: < \u001b[32m720\u001b[39m\nReceived:   \u001b[31m756\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: < \u001b[32m720\u001b[39m\nReceived:   \u001b[31m756\u001b[39m\n    at .\\tests\\playroom.spec.cjs:209:36",
+                    "location": {
+                      "file": ".\\tests\\playroom.spec.cjs",
+                      "column": 36,
+                      "line": 209
+                    },
+                    "snippet": " \u001b[90m 207 |\u001b[39m     \u001b[36mconst\u001b[39m editor\u001b[33m=\u001b[39m\u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'#stickerEditor'\u001b[39m)\u001b[33m.\u001b[39mboundingBox()\u001b[33m;\u001b[39m\n \u001b[90m 208 |\u001b[39m     \u001b[36mconst\u001b[39m scroll\u001b[33m=\u001b[39m\u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'.effect-scroll'\u001b[39m)\u001b[33m.\u001b[39mboundingBox()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 209 |\u001b[39m     expect(editor\u001b[33m.\u001b[39my\u001b[33m+\u001b[39meditor\u001b[33m.\u001b[39mheight)\u001b[33m.\u001b[39mtoBeLessThan(\u001b[35m720\u001b[39m)\u001b[33m;\u001b[39mexpect(scroll\u001b[33m.\u001b[39mheight)\u001b[33m.\u001b[39mtoBeGreaterThan(\u001b[35m70\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                    \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 210 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mscreenshot({path\u001b[33m:\u001b[39mpath\u001b[33m.\u001b[39mjoin(root\u001b[33m,\u001b[39m\u001b[32m'test-results'\u001b[39m\u001b[33m,\u001b[39m\u001b[32m'playroom-compact.png'\u001b[39m)})\u001b[33m;\u001b[39m\n \u001b[90m 211 |\u001b[39m   }\u001b[36mfinally\u001b[39m{\u001b[36mawait\u001b[39m app\u001b[33m.\u001b[39mclose()\u001b[33m;\u001b[39m}\n \u001b[90m 212 |\u001b[39m })\u001b[33m;\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": ".\\tests\\playroom.spec.cjs",
+                        "column": 36,
+                        "line": 209
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: < \u001b[32m720\u001b[39m\nReceived:   \u001b[31m756\u001b[39m\n\n  207 |     const editor=await page.locator('#stickerEditor').boundingBox();\n  208 |     const scroll=await page.locator('.effect-scroll').boundingBox();\n> 209 |     expect(editor.y+editor.height).toBeLessThan(720);expect(scroll.height).toBeGreaterThan(70);\n      |                                    ^\n  210 |     await page.screenshot({path:path.join(root,'test-results','playroom-compact.png')});\n  211 |   }finally{await app.close();}\n  212 | });\n    at .\\tests\\playroom.spec.cjs:209:36"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T12:27:27.585Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": ".\\test-results\\playroom-four-shot-strips--685f1-ompact-editor-remain-usable\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": ".\\test-results\\playroom-four-shot-strips--685f1-ompact-editor-remain-usable\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": ".\\tests\\playroom.spec.cjs",
+                    "column": 36,
+                    "line": 209
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "2a4141fc10f593bf302c-1f885b44ee37e00d8917",
+          "file": "playroom.spec.cjs",
+          "line": 180,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "studio.spec.cjs",
+      "file": "studio.spec.cjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "five aspect ratios save their actual dimensions without stretching; focus view expands preview",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 25264,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T12:27:55.588Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8e083ab60749e97c3fb3-d427c4a637f748853196",
+          "file": "studio.spec.cjs",
+          "line": 38,
+          "column": 1
+        },
+        {
+          "title": "face anchors and offsets persist, track movement at every ratio and legacy scenes still load",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4967,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T12:28:20.873Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8e083ab60749e97c3fb3-bea394a5e7e59c8b79a7",
+          "file": "studio.spec.cjs",
+          "line": 79,
+          "column": 1
+        },
+        {
+          "title": "silent video records the composed frame, pauses, plays, seeks, exports and deletes",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 36104,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "Recorded playback verification {\"format\":\"mp4\",\"recordedDuration\":5.991,\"width\":640,\"height\":360,\"time\":1.9765,\"duration\":5.020933,\"seekable\":[[0,5.020933]],\"buffered\":[[0,5.020933]],\"audio\":0,\"corner\":[252,139,154,255],\"maskPixel\":[176,203,210,255],\"seek\":1}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T12:28:25.845Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8e083ab60749e97c3fb3-7a862c4a193b81b2eca4",
+          "file": "studio.spec.cjs",
+          "line": 109,
+          "column": 1
+        },
+        {
+          "title": "audio is opt-in and released after recording; camera interruption saves the video",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11986,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T12:29:01.953Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8e083ab60749e97c3fb3-afb6b02fe2dfe1faec84",
+          "file": "studio.spec.cjs",
+          "line": 172,
+          "column": 1
+        },
+        {
+          "title": "recording save failure is retryable and malformed or unsolicited writes are rejected",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 19171,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T12:29:13.943Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8e083ab60749e97c3fb3-b6ce743987553c29a4aa",
+          "file": "studio.spec.cjs",
+          "line": 196,
+          "column": 1
+        },
+        {
+          "title": "full HD encoding produces a decodable file and microphone denial leaves recording available",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 19714,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T12:29:33.120Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8e083ab60749e97c3fb3-d392af94926be1782228",
+          "file": "studio.spec.cjs",
+          "line": 209,
+          "column": 1
+        },
+        {
+          "title": "high-resolution camera frames encode playable video at all five aspect ratios",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8270,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "High-resolution video verification {\"photoSquare\":[2160,2160],\"unsafeRejected\":true,\"videos\":[{\"aspect\":\"16:9\",\"width\":1920,\"height\":1080,\"format\":\"mp4\",\"bytes\":87250},{\"aspect\":\"4:3\",\"width\":1662,\"height\":1246,\"format\":\"mp4\",\"bytes\":87318},{\"aspect\":\"1:1\",\"width\":1440,\"height\":1440,\"format\":\"mp4\",\"bytes\":86539},{\"aspect\":\"3:4\",\"width\":1246,\"height\":1662,\"format\":\"mp4\",\"bytes\":87341},{\"aspect\":\"9:16\",\"width\":1080,\"height\":1920,\"format\":\"mp4\",\"bytes\":87126}]}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T12:29:52.842Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8e083ab60749e97c3fb3-a8d3af07470609ad4ec7",
+          "file": "studio.spec.cjs",
+          "line": 223,
+          "column": 1
+        },
+        {
+          "title": "a failed video chunk is retried in order without losing the video header",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9295,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T12:30:01.118Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8e083ab60749e97c3fb3-7827b4529edeeed3aa68",
+          "file": "studio.spec.cjs",
+          "line": 264,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "wonder.spec.cjs",
+      "file": "wonder.spec.cjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "36 creative shaders work across five crops, animate, respond to pointer position and return to neutral",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2818,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T12:30:10.423Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "721f797511c67ae546b4-4266730e09144067028d",
+          "file": "wonder.spec.cjs",
+          "line": 31,
+          "column": 1
+        },
+        {
+          "title": "creative filters, freeze, speed and pointer work; exact PNG and settings persist without stealing sticker drags",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 37647,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T12:30:13.245Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "721f797511c67ae546b4-a401d53d0ae6e9b3ff3a",
+          "file": "wonder.spec.cjs",
+          "line": 63,
+          "column": 1
+        },
+        {
+          "title": "pointer-controlled spotlight movement is encoded into the actual recorded video",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 38906,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T12:30:50.896Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "721f797511c67ae546b4-df240c5ac5c6d84c47f2",
+          "file": "wonder.spec.cjs",
+          "line": 101,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-01T12:22:34.049Z",
+    "duration": 535769.4630000001,
+    "expected": 26,
+    "skipped": 1,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

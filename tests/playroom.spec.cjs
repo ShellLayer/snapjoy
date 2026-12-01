@@ -7,7 +7,7 @@ const {graphicsArgs}=require('../tools/test-graphics.cjs');
 async function launch(dataDir){
   const env={...process.env,LUMI_TEST:'1',LUMI_TEST_DATA:dataDir};delete env.ELECTRON_RUN_AS_NODE;
   const app=await electron.launch({args:[root,'--use-fake-device-for-media-stream',...graphicsArgs],env,timeout:process.env.CI?90000:30000});
-  const page=await app.firstWindow();await expect(page.locator('.effect-card')).toHaveCount(84,{timeout:process.env.CI?60000:15000});
+  const page=await app.firstWindow();await expect(page.locator('.effect-card')).toHaveCount(138,{timeout:process.env.CI?60000:15000});
   return {app,page};
 }
 async function temp(){return fs.mkdtemp(path.join(os.tmpdir(),'lumi-playroom-'));}
@@ -204,9 +204,18 @@ test('four-shot strips include decorations in every panel, random look and compa
     await page.locator('[data-panel="stickers"]').click();
     await page.getByRole('button',{name:'添加小皇冠',exact:true}).click();
     await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(980,720));
-    const editor=await page.locator('#stickerEditor').boundingBox();
+    // The refreshed sidebar deliberately scrolls at compact heights. Verify
+    // that every editor control can be reached and used, rather than requiring
+    // the full editor to fit above a fixed pixel coordinate without scrolling.
+    for(const selector of ['#anchorSelect','#stickerOffsetX','#stickerOffsetY','#stickerSize','#stickerRotation','#followFace','#duplicateSticker','#frontSticker']){
+      const control=page.locator(selector);await control.scrollIntoViewIfNeeded();await expect(control).toBeInViewport();
+      expect(await control.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),selector+' must not be covered').toBe(true);
+    }
+    const placed=Number(await page.locator('#placedCount').textContent());
+    await page.locator('#duplicateSticker').click();await expect(page.locator('#placedCount')).toHaveText(String(placed+1));
     const scroll=await page.locator('.effect-scroll').boundingBox();
-    expect(editor.y+editor.height).toBeLessThan(720);expect(scroll.height).toBeGreaterThan(70);
+    expect(scroll.height).toBeGreaterThan(70);
+    expect(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight && document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await page.screenshot({path:path.join(root,'test-results','playroom-compact.png')});
   }finally{await app.close();}
 });
