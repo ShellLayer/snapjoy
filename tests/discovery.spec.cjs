@@ -142,15 +142,21 @@ test('surprise strip captures four actual distinct effects, saves their exact fr
   try{
     await fixedCamera(page);
     await page.locator('[data-effect="3"]').click();
+    // Zero intensity is a valid preference. An explicit surprise capture must
+    // still show four looks, then return to that exact preference.
+    await page.locator('#intensity').fill('0');
     await page.locator('[data-mode="strip"].mode-button').click();
     await page.locator('#stripShuffle').check();
     const original=await preferences(page);
     await observeCaptures(page);
     await page.locator('#shutter').click();
     await expect(page.locator('#stripShuffle')).toBeDisabled();
+    await expect(page.locator('#albumButton')).toBeDisabled();
+    await expect(page.locator('#intensityValue')).toHaveText('75%');
     await expect(page.locator('.recent-photo')).toHaveCount(1,{timeout:30000});
     await expect(page.locator('#shutter')).toBeEnabled();
     await expect(page.locator('#activeEffectBadge')).toHaveText('日落时分');
+    await expect(page.locator('#intensity')).toHaveValue('0');
     expect(await preferences(page)).toBe(original);
     const photos=(await page.evaluate(()=>window.booth.listPhotos())).photos;
     expect(photos).toHaveLength(1);

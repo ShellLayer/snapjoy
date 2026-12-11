@@ -2,6 +2,9 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('booth', Object.freeze({
   platform: process.platform,
+  onBackground: callback => {
+    ipcRenderer.on('camera:background', () => callback());
+  },
   listPhotos: () => ipcRenderer.invoke('photos:list'),
   savePhoto: (photo) => ipcRenderer.invoke('photos:save', photo),
   deletePhoto: (id) => ipcRenderer.invoke('photos:delete', id),

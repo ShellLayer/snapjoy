@@ -31,6 +31,24 @@ const executablePath = isMac
     }));
     if(initial.title!=='拾光相机 · SnapJoy' || initial.effects!==138 || !initial.cameraOff || !initial.isolated || !initial.windowAPI) throw new Error(JSON.stringify(initial));
     await fs.mkdir(path.join(root,'docs',config.version),{recursive:true});
+    await page.locator('#demoCamera').click();
+    await page.locator('#demoPose').click();
+    await page.locator('.mode-button[data-mode="strip"]').click();
+    await page.locator('#previewStories').click();
+    await page.locator('#storyCards [data-story="garden"]').click();
+    const studio=await page.evaluate(()=>({
+      noCamera:document.querySelector('#cameraVideo').srcObject===null,
+      bear:document.querySelector('#sourceBadge').textContent.includes('小熊'),
+      stories:document.querySelectorAll('#storyCards canvas').length,
+      selected:document.querySelector('#storySelect').value,
+      cues:document.querySelector('#cueMode').value,
+      artwork:getComputedStyle(document.querySelector('#welcome'),'::after').backgroundImage.includes('studio-art.svg')
+    }));
+    if(!studio.noCamera||!studio.bear||studio.stories!==3||studio.selected!=='garden'||studio.cues!=='off'||!studio.artwork)throw new Error(JSON.stringify(studio));
+    initial.studio=studio;
+    await page.locator('#storySelect').selectOption('');
+    await page.locator('.mode-button[data-mode="single"]').click();
+    await page.locator('#powerButton').click();
     await page.locator('[data-category="new"]').click();
     const newEffects=await page.locator('.effect-card').count();
     if(newEffects!==54)throw new Error('Creative effect catalog missing in package');

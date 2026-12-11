@@ -1,4 +1,6 @@
 const paths = {
+  speaker: '<path d="M4 9h4l5-4v14l-5-4H4Z"/><path d="M16 9a4 4 0 0 1 0 6m2.5-9a8 8 0 0 1 0 12"/>',
+  story: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 3v18M3 12h18"/>',
   video: '<rect x="3" y="5" width="12" height="14" rx="3"/><path d="m15 9 6-4v14l-6-4Z"/>',
   camera: '<path d="M14 5h-4L8.5 8H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-3.5L14 5Z"/><circle cx="12" cy="14" r="3.5"/><path d="M17.5 10.5h.01"/>',
   minus: '<path d="M5 12h14"/>',

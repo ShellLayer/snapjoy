@@ -10,6 +10,8 @@
   <link rel="stylesheet" href="studio.css">
   <link rel="stylesheet" href="wonder.css">
   <link rel="stylesheet" href="studio-refresh.css">
+  <link rel="stylesheet" href="studio-polish.css">
+  <link rel="stylesheet" href="storybook.css">
 </head>
 <body>
   <div class="titlebar">
@@ -41,6 +43,11 @@
       <div class="format-bar">
         <label>画幅<select id="aspectSelect" aria-label="照片和视频画幅"><option value="16:9">16:9 横屏</option><option value="4:3">4:3 经典</option><option value="1:1">1:1 方形</option><option value="3:4">3:4 人像</option><option value="9:16">9:16 竖屏</option></select></label>
         <label>尺寸<select id="sizeSelect" aria-label="输出尺寸"><option value="0">相机原生</option><option value="640">小图 · 长边 640</option><option value="1280">高清 · 长边 1280</option><option value="1920">全高清 · 长边 1920</option><option value="3840">超清 · 长边 3840</option></select></label>
+        <div id="cueControls" class="cue-controls">
+          <label>提示<select id="cueMode" aria-label="拍照声音提示"><option value="off">静音</option><option value="tone">提示音</option><option value="voice">中文语音</option></select></label>
+          <button id="tryCue" class="tiny-button" aria-label="试听拍照提示" title="试听拍照提示" hidden><span data-icon="speaker"></span></button>
+          <span id="cueStatus" role="status"></span>
+        </div>
         <button id="focusButton" class="soft-button" aria-pressed="false" title="收起素材和胶卷，让取景画面更大（F）">⛶ 大取景</button>
       </div>
       <div class="viewfinder" id="viewfinder">
@@ -55,14 +62,17 @@
             <span class="welcome-kicker">MAKE ROOM FOR A LITTLE FUN</span>
             <h2 id="welcomeTitle">让这一刻，<br>有点不一样。</h2>
             <p id="welcomeDescription">选一个喜欢的特效，把好心情留在这里。</p>
-            <button id="startCamera" class="start-button"><span data-icon="camera"></span><span>开启摄像头</span><span data-icon="arrow-right"></span></button>
+            <div class="welcome-actions">
+              <button id="startCamera" class="start-button"><span data-icon="camera"></span><span>开启摄像头</span><span data-icon="arrow-right"></span></button>
+              <button id="demoCamera" title="用插画试装，不开启摄像头"><span data-icon="smile"></span>小熊试装</button>
+            </div>
             <button id="cameraSettings" class="text-button light" hidden>打开 Windows 摄像头设置</button>
-            <small id="welcomeFootnote">准备好后再开启 · 无需登录</small>
+            <small id="welcomeFootnote">小熊试装无需开启摄像头</small>
           </div>
           <span class="welcome-bottom">HELLO, YOU.</span>
         </div>
         <div id="previewHud" class="preview-hud" hidden>
-          <span class="live-badge"><i></i>LIVE</span>
+          <span class="live-badge"><i></i><span id="sourceBadge">LIVE</span></span>
           <span id="activeEffectBadge">原片</span>
         </div>
         <div id="gridOverlay" class="grid-overlay" hidden><i></i><i></i><i></i><i></i></div>
@@ -74,11 +84,17 @@
       </div>
       <div class="viewfinder-meta">
         <label class="device-picker"><span data-icon="webcam"></span><select id="cameraSelect" aria-label="选择摄像头"><option value="">系统默认摄像头</option></select></label>
+        <div id="demoTools" hidden><button id="demoPose">换个表情</button><button id="useCamera">切换到摄像头</button></div>
         <div class="viewfinder-options">
           <span id="resolutionLabel">照片自动保存</span>
           <button id="gridButton" class="tiny-button" aria-label="构图网格" aria-pressed="false" title="构图网格"><span data-icon="grid"></span></button>
           <button id="powerButton" class="tiny-button" aria-label="关闭摄像头" title="关闭摄像头" disabled><span data-icon="power"></span></button>
         </div>
+      </div>
+      <div id="stripOptions" class="story-options" hidden>
+        <label class="story-picker"><span data-icon="story"></span>四连拍<select id="storySelect" aria-label="四连拍版式与故事"><option value="">经典长条</option></select></label>
+        <span id="storyGuide"></span><button id="previewStories" aria-haspopup="dialog">看样片</button>
+        <label id="stripShuffleControl" class="strip-shuffle-control" title="四次快门各用一种随机特效，贴纸和相框保持不变"><input id="stripShuffle" type="checkbox">惊喜四连拍</label>
       </div>
       <div class="capture-controls">
         <div class="mode-control" role="group" aria-label="拍摄模式">
@@ -88,7 +104,6 @@
         </div>
         <div class="shutter-wrap"><button id="shutter" class="shutter" aria-label="拍照" title="拍照（空格键）" disabled><span data-icon="camera"></span></button><span id="shutterHint">按 <kbd>空格</kbd> 拍照</span></div>
         <div class="capture-options">
-          <label id="stripShuffleControl" class="strip-shuffle-control" hidden title="四次快门各用一种随机特效，贴纸和相框保持不变"><input id="stripShuffle" type="checkbox">惊喜四连拍</label>
           <label id="audioControl" class="audio-control" hidden><input id="recordAudio" type="checkbox">录制声音</label>
           <label class="timer-control" title="拍照倒计时"><span data-icon="timer"></span><select id="timerSelect" aria-label="倒计时"><option value="0">即拍</option><option value="3" selected>3 秒</option><option value="5">5 秒</option><option value="10">10 秒</option></select></label>
           <button id="mirrorButton" class="icon-button selected" aria-label="镜像" aria-pressed="true" title="镜像预览与照片"><span data-icon="mirror"></span></button>
@@ -117,7 +132,7 @@
         <p id="noCatalogResults" class="catalog-empty" hidden>没找到，换个关键词试试。</p>
       </div>
       <div id="effectSettings" class="effect-settings">
-        <div class="active-effect-actions"><span>让这一刻更像你</span><button id="favoriteEffect" aria-pressed="false">☆ 收藏当前</button></div>
+        <div class="active-effect-actions"><span id="effectName">原片</span><button id="favoriteEffect" aria-pressed="false">☆ 收藏当前</button></div>
         <div class="strength-label"><label for="intensity">特效强度</label><span id="intensityValue">75%</span></div>
         <input id="intensity" type="range" min="0" max="100" value="75" aria-label="特效强度">
         <div id="motionControls" class="motion-controls" hidden><label>动画速度<select id="motionSpeed" aria-label="动画速度"><option value="0.5">慢慢 · 0.5×</option><option value="1" selected>正常 · 1×</option><option value="1.5">轻快 · 1.5×</option><option value="2">欢快 · 2×</option></select></label><button id="freezeEffect" aria-pressed="false">定格动画</button></div>
@@ -144,8 +159,19 @@
   </main>
   <footer class="app-footer"><span>拾起日常里的微光。</span><span>SNAPJOY <i>✦</i> MADE FOR YOUR MOMENTS</span></footer>
 
+  <dialog id="storyDialog" aria-labelledby="storyHeading">
+    <div class="dialog-heading"><div><span class="eyebrow">SNAPJOY  /  STORYBOOK</span><h2 id="storyHeading">选一个故事，跟着做动作</h2></div><button class="icon-button" data-close="storyDialog" aria-label="关闭故事样片"><span data-icon="x"></span></button></div>
+    <div id="storyCards"></div>
+    <p>点选卡片即可使用。每格至少 3 秒，可在「提示」中开启中文语音。</p>
+  </dialog>
   <dialog id="albumDialog" class="album-dialog">
     <div class="dialog-heading"><div><span class="eyebrow">YOUR LITTLE COLLECTION</span><h2>我的相册 <span id="dialogPhotoCount">0</span></h2></div><button class="icon-button" data-close="albumDialog" aria-label="关闭相册"><span data-icon="x"></span></button></div>
+    <div id="albumFilters" role="group" aria-label="按作品类型筛选">
+      <button data-media="all" aria-pressed="true">全部</button>
+      <button data-media="single" aria-pressed="false">单张</button>
+      <button data-media="strip" aria-pressed="false">四连拍</button>
+      <button data-media="video" aria-pressed="false">视频</button>
+    </div>
     <div id="albumGrid" class="album-grid"></div><p id="albumEmpty" class="dialog-empty">还没有作品。拍一张照片，或录一段开心的小视频。</p>
     <div class="album-footer"><span>照片和视频保存在电脑的「图片 / 拾光相机」文件夹</span><button id="albumFolder" class="soft-button"><span data-icon="folder"></span>打开文件夹</button></div>
   </dialog>
@@ -157,7 +183,13 @@
   </dialog>
   <dialog id="helpDialog" class="help-dialog">
     <div class="dialog-heading"><div><span class="eyebrow">A SMALL GUIDE</span><h2>你好，欢迎来到拾光。</h2></div><button class="icon-button" data-close="helpDialog" aria-label="关闭帮助"><span data-icon="x"></span></button></div>
-    <div class="help-body"><p>连接摄像头，点击「开启摄像头」，开始今天的变装游戏。</p><div class="help-step"><b>01</b><div><strong>特效、贴纸、相框，自由搭配</strong><p>138 种效果、152 款脸部配饰（含 32 款面具）、24 款相框和 52 套造型。在「上新」查看 54 种创意特效；「互动」支持拖动画面空白处改变中心。「动态」可调速度与定格。点选造型快速搭配，或在贴纸里选择「面具」。面具眼部镂空，换款会替换原面具，其他配饰保留。</p></div></div><div class="help-step"><b>02</b><div><strong>动动脑袋，拖拖贴纸</strong><p>配饰默认跟随主要一张脸。可选头顶、额头、眼睛、鼻子、嘴、脸颊、下巴或脖子，再微调左右、上下、大小与旋转。左右以取景画面为准。拖动会切换为手动摆放，可重新勾选跟随。最多叠加 20 张。</p></div></div><div class="help-step"><b>03</b><div><strong>把造型一起拍下来</strong><p>画幅支持横屏、方形和竖屏；尺寸按所选长边缩放，不放大低分辨率摄像头。录像支持暂停／继续，最长 10 分钟，声音默认关闭。四连拍可勾选「惊喜四连拍」，每张自动换一种特效；也可收藏喜欢的效果、随机探索当前列表。特效、贴纸、相框都会保存在作品中。</p></div></div><div class="keyboard-help"><span><kbd>空格</kbd> 拍照／录制</span><span><kbd>F</kbd> 大取景</span><span><kbd>Esc</kbd> 取消 / 关闭</span><span><kbd>Delete</kbd> 移除贴纸</span></div><p class="privacy-copy"><span data-icon="shield"></span>摄像头画面、贴纸跟随和作品都在本机处理，无需联网。仅在录像时勾选「录制声音」才会申请麦克风权限，停止后立即释放。人脸定位只用于放置贴纸，不识别身份。</p><button id="helpCameraSettings" class="text-button">摄像头打不开？查看 Windows 隐私设置<span data-icon="arrow-up-right"></span></button><button id="helpMicrophoneSettings" class="text-button">声音录不进来？查看麦克风设置</button></div>
+    <div class="help-body">
+      <p>点「开启摄像头」开始拍摄。也可以选「小熊试装」，给小熊换表情、试面具、拍照或录无声视频。</p>
+      <div class="help-step"><b>01</b><div><strong>搭配特效、贴纸和相框</strong><p>从 138 种效果、152 款装饰（含 32 款面具）、24 款相框和 52 套造型里选。动态效果可以调速和定格。选「互动」后，拖动画面空白处就能改变效果中心，录像时也可以玩。</p></div></div>
+      <div class="help-step"><b>02</b><div><strong>给自己戴上面具</strong><p>配饰默认跟随主要一张脸。可以选择跟随部位，调整位置、大小和旋转。直接拖动会改为手动摆放，勾选「跟随人脸」即可恢复。换面具保留其他配饰，最多叠加 20 张。</p></div></div>
+      <div class="help-step"><b>03</b><div><strong>拍一张四格故事卡</strong><p>选「四连拍」，点「看样片」挑选故事。跟着四个动作提示，每格至少 3 秒。勾选「惊喜四连拍」可自动换四种特效。喜欢竖向照片条可选「经典长条」。</p></div></div>
+      <div class="help-step"><b>04</b><div><strong>让相机报数</strong><p>拍照提示默认静音。可选提示音或中文语音，点喇叭试听。语音只用电脑本地的中文音色，没有可用音色时改用提示音。录像最长 10 分钟，支持暂停和继续，录像时不播报。</p></div></div>
+      <div class="keyboard-help"><span><kbd>空格</kbd> 拍照／录制</span><span><kbd>F</kbd> 大取景</span><span><kbd>Esc</kbd> 取消 / 关闭</span><span><kbd>Delete</kbd> 移除贴纸</span></div><p class="privacy-copy"><span data-icon="shield"></span>摄像头画面、贴纸跟随和作品都在本机处理，无需联网。仅在录像时勾选「录制声音」才会申请麦克风权限，停止后立即释放。人脸定位只用于放置贴纸，不识别身份。</p><button id="helpCameraSettings" class="text-button">摄像头打不开？查看 Windows 隐私设置<span data-icon="arrow-up-right"></span></button><button id="helpMicrophoneSettings" class="text-button">声音录不进来？查看麦克风设置</button></div>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden><span data-icon="check"></span><span id="toastText"></span><button id="toastRetry" hidden>重试保存</button></div>
   <script type="module" src="app.js"></script>

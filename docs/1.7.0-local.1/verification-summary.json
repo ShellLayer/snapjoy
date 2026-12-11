@@ -1,0 +1,251 @@
+{
+  "version": "1.7.0-local.1",
+  "date": "2026-12-12",
+  "platform": "Windows x64",
+  "full": {
+    "stats": {
+      "startTime": "2026-12-11T21:43:45.120Z",
+      "duration": 625997.676,
+      "expected": 32,
+      "skipped": 1,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "cases": [
+      {
+        "file": "booth.spec.cjs",
+        "title": "camera, every effect, true PNG capture, mirror, local persistence and privacy",
+        "status": "passed"
+      },
+      {
+        "file": "booth.spec.cjs",
+        "title": "four-shot strip, cancellation, double-click protection and safe deletion",
+        "status": "passed"
+      },
+      {
+        "file": "booth.spec.cjs",
+        "title": "permission denial explains recovery and camera startup can be retried",
+        "status": "passed"
+      },
+      {
+        "file": "booth.spec.cjs",
+        "title": "storage failure preserves an unsaved photo for retry; invalid payloads rejected",
+        "status": "passed"
+      },
+      {
+        "file": "booth.spec.cjs",
+        "title": "GPU fallback still photographs; missing or disconnected camera cannot leave stale capture active",
+        "status": "passed"
+      },
+      {
+        "file": "camera-cues.spec.cjs",
+        "title": "camera cues use only local Mandarin, drop stale speech, fall back to audible tones and stop on cancel",
+        "status": "passed"
+      },
+      {
+        "file": "discovery.spec.cjs",
+        "title": "favorites combine with search and category; random excludes the current effect and favorites survive restart",
+        "status": "passed"
+      },
+      {
+        "file": "discovery.spec.cjs",
+        "title": "surprise strip captures four actual distinct effects, saves their exact frames and restores unchanged preferences",
+        "status": "passed"
+      },
+      {
+        "file": "discovery.spec.cjs",
+        "title": "cancel discards an incomplete strip; failed save restores the effect and retries the identical completed photo",
+        "status": "passed"
+      },
+      {
+        "file": "macos.spec.cjs",
+        "title": "macOS has native menus, camera privacy routing and Dock window recreation",
+        "status": "skipped"
+      },
+      {
+        "file": "masks.spec.cjs",
+        "title": "mask cutouts align to both eyes across crops and tilt; new effects animate and return to original at zero strength",
+        "status": "passed"
+      },
+      {
+        "file": "masks.spec.cjs",
+        "title": "mask picker replaces only the mask, supports undo, and saves an exact composed photo with persistent settings",
+        "status": "passed"
+      },
+      {
+        "file": "play-effects.spec.cjs",
+        "title": "18 play effects render across five crops, preserve neutral strength and follow their motion and pointer controls",
+        "status": "passed"
+      },
+      {
+        "file": "playroom.spec.cjs",
+        "title": "all 152 vector stickers and 24 frames render distinctly, catalog search and categories work",
+        "status": "passed"
+      },
+      {
+        "file": "playroom.spec.cjs",
+        "title": "stickers drag, resize, rotate, undo and compose into exact PNG; scene persists",
+        "status": "passed"
+      },
+      {
+        "file": "playroom.spec.cjs",
+        "title": "face tracking can recover after a model error by restarting the camera",
+        "status": "passed"
+      },
+      {
+        "file": "playroom.spec.cjs",
+        "title": "offline face worker loads bundled model, locates a face and mirrors landmarks",
+        "status": "passed"
+      },
+      {
+        "file": "playroom.spec.cjs",
+        "title": "four-shot strips include decorations in every panel, random look and compact editor remain usable",
+        "status": "passed"
+      },
+      {
+        "file": "story-cards.spec.cjs",
+        "title": "three story cards keep all four complete photographs at native size across five aspect ratios",
+        "status": "passed"
+      },
+      {
+        "file": "studio-story.spec.cjs",
+        "title": "bear dress-up changes pose, anchors a sticker and saves a single photo without opening devices, even at 4K",
+        "status": "passed"
+      },
+      {
+        "file": "studio-story.spec.cjs",
+        "title": "guided four-shot capture speaks the poses, preserves all four frames, and album navigation respects filters",
+        "status": "passed"
+      },
+      {
+        "file": "studio-story.spec.cjs",
+        "title": "cancelling a story stops the active voice, keeps no partial photo, and restart restores choices without auto-starting",
+        "status": "passed"
+      },
+      {
+        "file": "studio.spec.cjs",
+        "title": "five aspect ratios save their actual dimensions without stretching; focus view expands preview",
+        "status": "passed"
+      },
+      {
+        "file": "studio.spec.cjs",
+        "title": "face anchors and offsets persist, track movement at every ratio and legacy scenes still load",
+        "status": "passed"
+      },
+      {
+        "file": "studio.spec.cjs",
+        "title": "silent video records the composed frame, pauses, plays, seeks, exports and deletes",
+        "status": "passed"
+      },
+      {
+        "file": "studio.spec.cjs",
+        "title": "audio is opt-in and released after recording; camera interruption saves the video",
+        "status": "passed"
+      },
+      {
+        "file": "studio.spec.cjs",
+        "title": "recording save failure is retryable and malformed or unsolicited writes are rejected",
+        "status": "passed"
+      },
+      {
+        "file": "studio.spec.cjs",
+        "title": "full HD encoding produces a decodable file and microphone denial leaves recording available",
+        "status": "passed"
+      },
+      {
+        "file": "studio.spec.cjs",
+        "title": "high-resolution camera frames encode playable video at all five aspect ratios",
+        "status": "passed"
+      },
+      {
+        "file": "studio.spec.cjs",
+        "title": "a failed video chunk is retried in order without losing the video header",
+        "status": "passed"
+      },
+      {
+        "file": "wonder.spec.cjs",
+        "title": "36 creative shaders work across five crops, animate, respond to pointer position and return to neutral",
+        "status": "passed"
+      },
+      {
+        "file": "wonder.spec.cjs",
+        "title": "creative filters, freeze, speed and pointer work; exact PNG and settings persist without stealing sticker drags",
+        "status": "passed"
+      },
+      {
+        "file": "wonder.spec.cjs",
+        "title": "pointer-controlled spotlight movement is encoded into the actual recorded video",
+        "status": "passed"
+      }
+    ]
+  },
+  "recheck": {
+    "stats": {
+      "startTime": "2026-12-11T21:49:06.037Z",
+      "duration": 88859.003,
+      "expected": 4,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "cases": [
+      {
+        "file": "booth.spec.cjs",
+        "title": "four-shot strip, cancellation, double-click protection and safe deletion",
+        "status": "passed"
+      },
+      {
+        "file": "booth.spec.cjs",
+        "title": "storage failure preserves an unsaved photo for retry; invalid payloads rejected",
+        "status": "passed"
+      },
+      {
+        "file": "discovery.spec.cjs",
+        "title": "surprise strip captures four actual distinct effects, saves their exact frames and restores unchanged preferences",
+        "status": "passed"
+      },
+      {
+        "file": "discovery.spec.cjs",
+        "title": "cancel discards an incomplete strip; failed save restores the effect and retries the identical completed photo",
+        "status": "passed"
+      }
+    ]
+  },
+  "scope": [
+    "The regression run began before the final background-event and capture-control fixes. The affected photo cases were checked again, and the native lifecycle was separately exercised on Windows.",
+    "The targeted rechecks duplicate existing cases and are not added to the total.",
+    "Real cameras and microphones were not used. System Mandarin speech was invoked muted on Windows. Automated waveform checks cannot assess subjective voice quality.",
+    "No macOS build or installer release was performed."
+  ],
+  "visualScenarios": [
+    "新版欢迎页",
+    "紧凑欢迎页",
+    "小熊试装",
+    "四格故事样片",
+    "紧凑四格故事",
+    "花园摄影棚",
+    "四格动作提示",
+    "本地相册",
+    "四格成片回看",
+    "相机授权提示"
+  ],
+  "visualErrors": [],
+  "windowsPackageVerified": true,
+  "matchedRuntimeFiles": 12,
+  "native": {
+    "nativeBackgroundEvents": 2,
+    "mediaRequests": 0,
+    "count": 1,
+    "audio": false,
+    "decodedSize": [
+      640,
+      360
+    ],
+    "format": "mp4",
+    "minimizeCancelledPhoto": true,
+    "minimizePausedVideo": true,
+    "resumeWasManual": true,
+    "temporaryIntensityRestored": true
+  },
+  "macOSBuildVerified": false
+}

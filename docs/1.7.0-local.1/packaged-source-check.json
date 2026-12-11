@@ -1,0 +1,72 @@
+{
+  "version": "1.7.0-local.1",
+  "checkedAt": "2026-12-11T21:49:57.688Z",
+  "checks": [
+    {
+      "file": "src/app.js",
+      "sha256": "8f253b14405a77a7632290761186b5964ad8d42b67d230e195f0c98e9d461c2e",
+      "matches": true
+    },
+    {
+      "file": "src/index.html",
+      "sha256": "207bad53f448ca9828c8b1b195695b217daff13b493a59fd78238b421dc64244",
+      "matches": true
+    },
+    {
+      "file": "src/icons.js",
+      "sha256": "2c8b34d75fea89874ec769298abd54023af24d2f48765589687b556028180cb8",
+      "matches": true
+    },
+    {
+      "file": "src/recorder.js",
+      "sha256": "b28ab12952332a6f919c282d41dfb2370f74781a388a43b3fb8fbfc07c215dc1",
+      "matches": true
+    },
+    {
+      "file": "src/bear-studio.js",
+      "sha256": "e256955f17f4fb9b90acedefea6daecf210017d4fe20e95f2adcc9f00a22ef58",
+      "matches": true
+    },
+    {
+      "file": "src/camera-cues.js",
+      "sha256": "9bba2d2f2a909056c67c44144cfbe512682e5c3698e4bb070caa3a14f9d4f313",
+      "matches": true
+    },
+    {
+      "file": "src/story-cards.js",
+      "sha256": "2ed7ab7a0b8a41e1af5e381c65dcd7155dd0a7e0f704fff5ef4c8900a206f65d",
+      "matches": true
+    },
+    {
+      "file": "src/storybook.css",
+      "sha256": "d556452c21a4880f8208e359ece156dec0aa651de53c6fb2913da9bc86a8dd22",
+      "matches": true
+    },
+    {
+      "file": "src/studio-art.svg",
+      "sha256": "d33e0d6b98f31d6b82b6901c070916024c324bc7d4381e2fa07031ec3359baf5",
+      "matches": true
+    },
+    {
+      "file": "src/studio-polish.css",
+      "sha256": "ccddcfe02b534974e7c8297a8c70ad78636b78be9702b40e704acf5277310281",
+      "matches": true
+    },
+    {
+      "file": "electron/main.cjs",
+      "sha256": "f154ef77e89c8aeb48274f95359aa7ac6bcc09219d8ba3535c392d659bfd2558",
+      "matches": true
+    },
+    {
+      "file": "electron/preload.cjs",
+      "sha256": "3c68d8f0f378aebb6a791247fcfd70086d030e61e2b0590c42d14fde76030503",
+      "matches": true
+    }
+  ],
+  "manifest": {
+    "name": "snapjoy",
+    "version": "1.7.0-local.1",
+    "main": "electron/main.cjs",
+    "matches": true
+  }
+}

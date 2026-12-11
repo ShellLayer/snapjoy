@@ -186,6 +186,9 @@ test('storage failure preserves an unsaved photo for retry; invalid payloads rej
     await page.locator('#shutter').click();
     await expect(page.locator('#toastRetry')).toBeVisible();
     await expect(page.locator('#shutter')).toBeDisabled();
+    // A normal status message must not replace the pending capture's retry action.
+    await page.locator('#resetLook').click();
+    await expect(page.locator('#toastRetry')).toBeVisible();
     await fs.unlink(path.join(dataDir,'photos'));
     await page.locator('#toastRetry').click();
     await expect(page.locator('.recent-photo')).toHaveCount(1);

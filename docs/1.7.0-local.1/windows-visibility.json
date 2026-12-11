@@ -1,0 +1,15 @@
+{
+  "nativeBackgroundEvents": 2,
+  "mediaRequests": 0,
+  "count": 1,
+  "audio": false,
+  "decodedSize": [
+    640,
+    360
+  ],
+  "format": "mp4",
+  "minimizeCancelledPhoto": true,
+  "minimizePausedVideo": true,
+  "resumeWasManual": true,
+  "temporaryIntensityRestored": true
+}

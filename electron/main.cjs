@@ -88,6 +88,7 @@ function setupHandlers() {
       stickers: Array.isArray(payload.stickers) ? payload.stickers.filter(s=>typeof s==='string').slice(0,20).map(s=>s.slice(0,40)) : [],
       frame: typeof payload.frame === 'string' ? payload.frame.slice(0,40) : '',
       mode: payload.mode === 'strip' ? 'strip' : 'single',
+      ...(payload.mode==='strip' && ['space','garden','comic'].includes(payload.story) ? {story:payload.story} : {}),
       width: size.width, height: size.height
     };
     await fs.mkdir(path.join(photoDir, '.thumbnails'), { recursive: true });
@@ -196,10 +197,21 @@ function createWindow() {
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true, nodeIntegration: false, sandbox: true,
-      backgroundThrottling: false, webSecurity: true, devTools: !app.isPackaged
+      // Only hidden test windows need to keep drawing. Production windows need
+      // visibilitychange on minimize so a live capture can pause or cancel.
+      backgroundThrottling: !isTest, webSecurity: true, devTools: !app.isPackaged
     }
   });
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  // A minimized window may still be reported as visible by the renderer.
+  // Forward native lifecycle events as well, including during audio permission.
+  const window=mainWindow;
+  const interruptCapture=()=>{
+    if (!window.isDestroyed() && !window.webContents.isDestroyed())
+      window.webContents.send('camera:background');
+  };
+  window.on('minimize',interruptCapture);
+  window.on('hide',interruptCapture);
   mainWindow.webContents.on('will-navigate', (event, url) => { if (!trusted(url)) event.preventDefault(); });
   mainWindow.webContents.on('will-prevent-unload', (event) => {
     const choice = dialog.showMessageBoxSync(mainWindow, {

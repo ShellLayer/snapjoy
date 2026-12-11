@@ -1,6 +1,6 @@
 {
   "name": "snapjoy",
-  "version": "1.6.0-local.1",
+  "version": "1.7.0-local.1",
   "description": "SnapJoy 拾光相机 · 在电脑上留下一点好心情",
   "author": "ShellLayer",
   "private": true,
@@ -29,7 +29,7 @@
     "appId": "studio.lumi.booth",
     "productName": "拾光相机",
     "directories": {
-      "output": "release/1.6.0-local.1"
+      "output": "release/1.7.0-local.1"
     },
     "files": [
       "electron/**/*",

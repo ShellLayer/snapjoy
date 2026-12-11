@@ -16,14 +16,15 @@ export class BoothRecorder {
   }
   async start({width,height,microphone,metadata,paint}){
     if(this.busy||this.pending)return;
-    this.error=null;this.writeFailed=false;this.failedChunks=[];this.totalBytes=0;this.cancelled=false;this.startedAt=0;this.pausedAt=0;this.pausedTotal=0;
+    this.error=null;this.writeFailed=false;this.failedChunks=[];this.totalBytes=0;this.cancelled=null;this.startedAt=0;this.pausedAt=0;this.pausedTotal=0;
     this.notify('starting');this.chain=Promise.resolve();this.queuedBytes=0;
     try{
       if(microphone){
         if(!await this.api.requestMicrophoneAccess())throw new Error('麦克风权限未开启。请允许麦克风权限，或取消「录制声音」后再试。');
+        if(this.cancelled)throw new Error(this.cancelled);
         this.audio=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
       }
-      if(this.cancelled)throw new Error('摄像头已断开，未开始录像。');
+      if(this.cancelled)throw new Error(this.cancelled);
       this.canvas.width=width;this.canvas.height=height;
       paint(this.context,width,height);
       this.stream=this.canvas.captureStream(30);
@@ -34,7 +35,7 @@ export class BoothRecorder {
       if(!mimeType)throw new Error('这台电脑暂不支持视频编码。');
       this.media=new MediaRecorder(this.stream,{mimeType,videoBitsPerSecond:6000000,audioBitsPerSecond:128000,videoKeyFrameIntervalDuration:1000});
       this.id=await this.api.beginVideo({...metadata,width,height,audio:!!microphone,extension:mimeType.includes('mp4')?'mp4':'webm'});
-      if(this.cancelled)throw new Error('摄像头已断开，未开始录像。');
+      if(this.cancelled)throw new Error(this.cancelled);
       this.media.ondataavailable=event=>{
         if(!event.data.size)return;
         this.queuedBytes+=event.data.size;
@@ -61,8 +62,8 @@ export class BoothRecorder {
     if(this.state==='recording'){this.media.pause();this.pausedAt=performance.now();this.notify('paused');}
     else if(this.state==='paused'){this.pausedTotal+=performance.now()-this.pausedAt;this.pausedAt=0;this.media.resume();this.notify('recording');}
   }
-  stop(){
-    if(this.state==='starting'){this.cancelled=true;return;}
+  stop(reason='摄像头已断开，未开始录像。'){
+    if(this.state==='starting'){this.cancelled=reason;return;}
     if(!['recording','paused'].includes(this.state))return;
     this.duration=this.elapsed;this.stoppedAt=performance.now();this.notify('saving');clearInterval(this.clock);clearInterval(this.flush);
     if(this.media.state!=='inactive')this.media.stop();

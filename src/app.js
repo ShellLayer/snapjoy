@@ -1,10 +1,13 @@
-import { EFFECTS, EffectRenderer, BasicRenderer, createSample } from './effects.js';
+import { EFFECTS, EffectRenderer, BasicRenderer } from './effects.js';
 import { hydrateIcons, icon } from './icons.js';
 import { STICKERS, STICKER_CATEGORIES, FRAMES, ANCHORS, DecorationScene, stickerById, stickerImage, drawFrame } from './stickers.js';
 import { FaceTracker } from './face-tracker.js';
 import { ASPECTS, outputSize } from './capture-settings.js';
 import { BoothRecorder } from './recorder.js';
 import { EffectClock } from './effect-clock.js';
+import { createBearStudio } from './bear-studio.js';
+import { CameraCues } from './camera-cues.js';
+import { STORIES, makeStoryCard, storyLayout } from './story-cards.js';
 
 const $ = (id) => document.getElementById(id);
 hydrateIcons();
@@ -20,10 +23,19 @@ if (isMac) {
 }
 const video = $('cameraVideo');
 let preview = $('preview');
-const sample = createSample();
+function makeSample() {
+  const bear=createBearStudio();
+  bear.draw(0,4/3,false);
+  const image=document.createElement('canvas');
+  image.width=480; image.height=360;
+  image.getContext('2d').drawImage(bear.canvas,0,0,480,360);
+  return image;
+}
+const sample = makeSample();
 const thumbCanvas = document.createElement('canvas');
 let renderer, thumbRenderer, basicMode = false;
 let activeStream = null, cameraRequest = 0, connecting = false, running = false;
+let demo = null, albumFilter = 'all';
 let animation = 0, lastFrame = 0, lastThumbnails = 0;
 let thumbnailRequest = 0;
 let category = 'all', photos = [], selectedPhotoId = null, captureTask = null;
@@ -46,7 +58,7 @@ const scene = new DecorationScene(() => {
 });
 try { scene.restore(JSON.parse(localStorage.getItem('lumi:scene:v1') || '{}')); } catch {}
 const tracker = new FaceTracker((face) => { scene.face = face; updateFaceStatus(); drawDecorations(); }, updateFaceStatus);
-const settings = { effect: 0, intensity: 75, mirror: true, timer: 3, mode: 'single', stripShuffle:false, grid: false, aspect:'16:9', size:0, speed:1, freeze:reduceMotion, focus:{x:.5,y:.5} };
+const settings = { effect: 0, intensity: 75, mirror: true, timer: 3, mode: 'single', stripShuffle:false, story:'', cues:'off', grid: false, aspect:'16:9', size:0, speed:1, freeze:reduceMotion, focus:{x:.5,y:.5} };
 try {
   const saved = JSON.parse(localStorage.getItem('lumi:settings') || '{}');
   if (EFFECTS.some((e) => e.id === saved.effect)) settings.effect = saved.effect;
@@ -55,6 +67,8 @@ try {
   if ([0,3,5,10].includes(saved.timer)) settings.timer = saved.timer;
   if (['single','strip','video'].includes(saved.mode)) settings.mode = saved.mode;
   if (typeof saved.stripShuffle === 'boolean') settings.stripShuffle = saved.stripShuffle;
+  if (STORIES.some(story => story.id === saved.story)) settings.story = saved.story;
+  if (['off','tone','voice'].includes(saved.cues)) settings.cues = saved.cues;
   if (ASPECTS[saved.aspect]) settings.aspect=saved.aspect;
   if ([0,640,1280,1920,3840].includes(saved.size)) settings.size=saved.size;
   if (typeof saved.grid === 'boolean') settings.grid = saved.grid;
@@ -63,6 +77,20 @@ try {
   if (Number.isFinite(saved.focus?.x) && Number.isFinite(saved.focus?.y)) settings.focus = {x:Math.min(1,Math.max(0,saved.focus.x)),y:Math.min(1,Math.max(0,saved.focus.y))};
 } catch { /* A corrupt preference must never prevent opening the camera. */ }
 const effectClock = new EffectClock(settings.speed, settings.freeze);
+const cues = new CameraCues(status => {
+  const hint = {off:'静音拍摄', tone:'倒计时和快门提示音', voice:'本机中文语音，朗读动作和倒计时',
+    fallback:'本机中文语音暂不可用，改用提示音', unavailable:'声音暂不可用，仍可看画面提示'}[status];
+  $('cueMode').title = hint;
+  $('cueMode').querySelector('[value="voice"]').textContent = status==='fallback' ? '语音转提示音' : '中文语音';
+  $('tryCue').title = status==='unavailable' ? hint : '试听 · '+hint;
+  $('cueControls').dataset.status = status;
+  $('cueStatus').textContent=status==='unavailable' || status==='fallback' ? hint : '';
+});
+cues.setMode(settings.cues);
+$('cueMode').value = settings.cues;
+for (const story of STORIES) $('storySelect').add(new Option('四格 · '+story.name, story.id));
+$('storySelect').value = settings.story;
+const currentStory = () => settings.mode==='strip' && STORIES.find(s=>s.id===settings.story);
 const recorder = new BoothRecorder(api, tick => {if(tick)$('recordingTime').textContent=formatTime(recorder.elapsed);else updateControls();}, result => { photos.unshift(result);renderGallery();toast('视频已保存到本地相册。'); }, (error,retry=false)=>toast(error.message,true,retry));
 const formatTime=seconds=>Math.floor(seconds/60).toString().padStart(2,'0')+':'+Math.floor(seconds%60).toString().padStart(2,'0');
 const persist = () => { try { localStorage.setItem('lumi:settings', JSON.stringify(settings)); } catch {} };
@@ -89,6 +117,8 @@ function initializeRenderers() {
 }
 
 function toast(message, error = false, retry = false) {
+  // A temporary confirmation must never hide the only way to retry a failed save.
+  if (!retry && (pendingPhoto || recorder.pending) && !$('toastRetry').hidden) return;
   clearTimeout(toastTimeout);
   $('toastText').textContent = message;
   $('toast').classList.toggle('error', error);
@@ -111,14 +141,26 @@ function setCameraStatus(label, active) {
 function updateControls() {
   const busy = !!captureTask || recorder.busy;
   const activeEffect = captureTask?.effect ?? settings.effect;
+  const story = currentStory();
+  for(const button of document.querySelectorAll('#albumButton, #helpButton, #folderButton, .recent-photo'))button.disabled=busy;
   const recording = ['recording','paused'].includes(recorder.state);
   $('shutter').disabled = recording ? false : !running || busy || !galleryAvailable || !!pendingPhoto || !!recorder.pending;
   $('shutter').classList.toggle('recording',recording);
   $('shutter').setAttribute('aria-label',recording?'停止录像并保存':settings.mode==='video'?'开始录像':'拍照');
   $('shutter').title=recording?'停止录像并保存（空格键）':settings.mode==='video'?'开始录像（空格键）':'拍照（空格键）';
   $('shutter').querySelector('span').innerHTML=icon(settings.mode==='video'?'video':'camera');
-  $('audioControl').hidden=settings.mode!=='video';
-  $('stripShuffleControl').hidden=settings.mode!=='strip';
+  $('audioControl').hidden=settings.mode!=='video'||!!demo;
+  $('cueControls').hidden=settings.mode==='video';
+  $('cueMode').disabled=busy;
+  $('tryCue').hidden=settings.cues==='off';
+  $('tryCue').disabled=busy;
+  $('stripOptions').hidden=settings.mode!=='strip';
+  $('storySelect').disabled=busy;
+  $('previewStories').disabled=busy;
+  $('storyGuide').textContent = story ? '跟着做 4 个动作 · 每格 '+Math.max(3,settings.timer)+' 秒' : '选个故事，拍成四格卡片';
+  $('stripOptions').dataset.story = story?.id || 'classic';
+  $('timerSelect').options[0].disabled=!!story;
+  $('timerSelect').value=String(story ? Math.max(settings.timer,3) : settings.timer);
   $('stripShuffle').checked=settings.stripShuffle;
   $('stripShuffle').disabled=busy;
   $('recordAudio').disabled=busy;
@@ -133,13 +175,23 @@ function updateControls() {
   $('sizeSelect').querySelector('[value="3840"]').disabled=settings.mode!=='single';
   $('sizeSelect').options[0].text=settings.mode==='single'?'相机原生':'相机原生 · 最高 1920';
   updateResolutionLabel();
-  $('startCamera').disabled = connecting;
+  $('startCamera').disabled = connecting || busy;
+  $('demoCamera').disabled = connecting || busy;
+  $('demoTools').hidden = !demo;
+  $('cameraSelect').closest('label').hidden = !!demo;
+  $('demoPose').disabled = !!captureTask;
+  $('useCamera').disabled = busy;
+  document.body.classList.toggle('demo-on',!!demo);
+  $('sourceBadge').textContent = demo ? '小熊试装 · 摄像头已关' : 'LIVE';
+  $('powerButton').title = demo ? '结束试装' : '关闭摄像头';
+  $('powerButton').setAttribute('aria-label',$('powerButton').title);
   $('powerButton').disabled = recorder.busy || (!running && !connecting);
   $('cameraSelect').disabled = busy || connecting;
   $('timerSelect').disabled = busy;
   $('mirrorButton').disabled = busy;
   $('intensity').disabled = busy || settings.effect === 0;
-  $('intensityValue').textContent = activeEffect === 0 ? '原片' : settings.intensity + '%';
+  $('intensityValue').textContent = activeEffect === 0 ? '原片' : (captureTask?.intensity ?? settings.intensity) + '%';
+  $('intensity').value = captureTask?.intensity ?? settings.intensity;
   $('mirrorButton').setAttribute('aria-pressed', String(settings.mirror));
   $('mirrorButton').classList.toggle('selected', settings.mirror);
   $('gridButton').setAttribute('aria-pressed', String(settings.grid));
@@ -147,6 +199,7 @@ function updateControls() {
   $('previewHud').hidden = !running;
   decorationCanvas.hidden = !running;
   $('activeEffectBadge').textContent = EFFECTS[activeEffect].name;
+  $('effectName').textContent = EFFECTS[activeEffect].name;
   $('effectDescription').textContent = EFFECTS[activeEffect].description;
   const effect = EFFECTS[activeEffect];
   $('favoriteEffect').disabled=busy;
@@ -166,6 +219,9 @@ function updateControls() {
   $('resetEffectFocus').disabled = motionBusy;
   decorationCanvas.classList.toggle('interactive-effect', !!effect.interactive && panel === 'effects');
   $('shutterHint').textContent = recorder.busy ? '空格结束 · 最长 10 分钟' : settings.mode==='video' ? '录下你的造型 · 最长 10 分钟' : busy ? '正在留住这一刻…' : settings.mode === 'strip' ? settings.stripShuffle?'四张不同特效 · 惊喜照片条':'连拍四张 · 合成照片条' : '按空格键拍照';
+  if (story && !busy) $('shutterHint').textContent = story.name+' · 四格故事';
+  if (!busy && settings.mode==='strip' && settings.stripShuffle && !settings.intensity)
+    $('shutterHint').textContent='惊喜拍摄临时使用 75% 强度';
   document.querySelectorAll('.mode-button').forEach((button) => {
     button.disabled = busy;
     const active = button.dataset.mode === settings.mode;
@@ -196,6 +252,7 @@ function chooseEffects(pool, count) {
 }
 function selectEffect(id) {
   if(captureTask || recorder.busy)return;
+  $('lookSelect').value='';
   settings.effect=id;persist();updateControls();queueThumbnails();
   if(running)renderMain();
 }
@@ -226,10 +283,10 @@ function buildEffects() {
   updateControls(); renderThumbnails(); updateCatalogEmpty();
 }
 function renderThumbnails() {
-  if (panel !== 'effects') return;
+  if (panel !== 'effects' || document.hidden || document.querySelector('dialog[open]')) return;
   const scrollRect = document.querySelector('.effect-scroll').getBoundingClientRect();
   if (!scrollRect.height) return;
-  const source = running && video.readyState >= 2 ? video : sample;
+  const source = demo?.canvas || (running && video.readyState >= 2 ? video : sample);
   thumbRenderer.upload(source);
   const effectTime = effectClock.sample();
   for (const [id, target] of thumbnails) {
@@ -248,20 +305,24 @@ function resolution() {
   const max=settings.mode==='video'||settings.mode==='strip'?1920:3840;
   // H.264 Level 4 supports 1080p, but not a 1920 x 1920 square. Keep every
   // aspect within the same pixel budget, including a camera left in 4K mode.
-  return outputSize(video.videoWidth||1920,video.videoHeight||1080,ASPECTS[settings.aspect],Math.min(settings.size||max,max),settings.mode==='video'?1920*1080:Infinity);
+  return outputSize(demo?.canvas.width||video.videoWidth||1920,demo?.canvas.height||video.videoHeight||1080,ASPECTS[settings.aspect],Math.min(settings.size||max,max),settings.mode==='video'?1920*1080:Infinity);
 }
 function updateResolutionLabel(){
   if(!running)return;
   const [w,h]=resolution();
-  $('resolutionLabel').textContent=w+' × '+h+' · '+(settings.mode==='video'?'录像':'照片');
+  const layout=currentStory() && storyLayout(w,h);
+  $('resolutionLabel').textContent=layout ? layout.width+' × '+layout.height+' · 四格' :
+    w+' × '+h+' · '+(settings.mode==='video'?'录像':settings.mode==='strip'?'单格':'照片');
   $('resolutionLabel').title='实际保存尺寸；根据摄像头原生画面居中裁切，不拉伸、不放大。录像按画幅自动适配，最长边 1920，方形最高 1440 × 1440；四连拍单格最长边 1920。';
 }
 
 function renderMain() {
-  if (!running || video.readyState < 2) return;
-  renderer.upload(video);
+  if (!running || (!demo && video.readyState < 2)) return;
+  const time=effectClock.sample();
+  if (demo) scene.face=demo.draw(time, ASPECTS[settings.aspect],settings.mirror,captureTask?.shot);
+  renderer.upload(demo?.canvas || video);
   const [width, height] = resolution();
-  renderer.draw(captureTask?.effect ?? settings.effect, settings.intensity / 100, settings.mirror, width, height, effectClock.sample(), settings.focus);
+  renderer.draw(captureTask?.effect ?? settings.effect, (captureTask?.intensity ?? settings.intensity)/100, settings.mirror, width, height, time, settings.focus);
   scene.aspect=width/height;
   drawDecorations();
   recorder.paint(preview,scene);
@@ -270,7 +331,7 @@ function loop(time) {
   if (!running) return;
   if (time - lastFrame >= 32) { renderMain(); lastFrame = time; }
   if (!recorder.busy && time - lastThumbnails >= 240) { renderThumbnails(); lastThumbnails = time; }
-  if (scene.nodes.some(n=>n.follow)) tracker.step(video, settings.mirror, time, ASPECTS[settings.aspect]);
+  if (!demo && scene.nodes.some(n=>n.follow)) tracker.step(video, settings.mirror, time, ASPECTS[settings.aspect]);
   animation = requestAnimationFrame(loop);
 }
 async function refreshDevices() {
@@ -284,6 +345,8 @@ async function refreshDevices() {
   } catch { /* Enumeration is optional; default camera still works. */ }
 }
 function releaseStream() {
+  cues.stop();
+  demo = null;
   running = false;
   cancelAnimationFrame(animation);
   const previous = activeStream; activeStream = null;
@@ -291,7 +354,24 @@ function releaseStream() {
   video.srcObject = null;
   tracker.reset();
 }
+function startDemo() {
+  if (captureTask || recorder.busy || connecting) return;
+  cameraRequest++;
+  releaseStream();
+  demo=createBearStudio();
+  running=true;
+  $('welcome').hidden=true;
+  $('recordAudio').checked=false;
+  setCameraStatus('小熊试装 · 无需摄像头',true);
+  if (!basicMode) $('effectsPreviewNote').textContent='给小熊戴上面具，或点「换个表情」';
+  resizeViewfinder();
+  updateControls();
+  renderMain();
+  renderThumbnails();
+  animation=requestAnimationFrame(loop);
+}
 function stopCamera() {
+  const wasDemo=!!demo;
   recorder.stop();
   cameraRequest++;
   connecting = false;
@@ -299,16 +379,18 @@ function stopCamera() {
   releaseStream();
   $('welcome').hidden = false;
   $('welcomeTitle').textContent = '歇一会儿，也很好。';
-  $('welcomeDescription').textContent = '摄像头已关闭，准备好后再记录下一刻。';
+  $('welcomeDescription').textContent = wasDemo ? '试装结束。可以继续和小熊玩，或打开摄像头。' : '摄像头已关闭，准备好后再记录下一刻。';
   $('startCamera').querySelectorAll('span')[1].textContent = '开启摄像头';
   $('cameraSettings').hidden = true;
   $('resolutionLabel').textContent = '照片自动保存';
-  setCameraStatus('相机已关闭', false); updateControls(); renderThumbnails();
+  setCameraStatus(wasDemo?'试装已结束':'相机已关闭', false); updateControls(); renderThumbnails();
   if (!basicMode) $('effectsPreviewNote').textContent = '开启相机后，实时预览每一种特效';
 }
 async function startCamera(deviceId = '') {
+  if (captureTask || recorder.busy) return;
   const request = ++cameraRequest;
   releaseStream(); connecting = true; updateControls();
+  $('welcome').hidden=false;
   setCameraStatus('正在连接…', false);
   $('startCamera').querySelectorAll('span')[1].textContent = '正在开启…';
   let stream;
@@ -378,12 +460,13 @@ async function countdown(seconds, label, task) {
     $('countdownNumber').classList.remove('pulse');
     void $('countdownNumber').offsetWidth;
     $('countdownNumber').classList.add('pulse');
+    cues.tick(n);
     await wait(1000, task);
   }
   $('countdownOverlay').hidden = true;
 }
 function captureFrame() {
-  if (!running || video.readyState < 2) throw new Error('摄像头画面已中断，请重试。');
+  if (!running || (!demo && video.readyState < 2)) throw new Error('摄像头画面已中断，请重试。');
   renderMain();
   const canvas = document.createElement('canvas');
   canvas.width = preview.width; canvas.height = preview.height;
@@ -392,6 +475,7 @@ function captureFrame() {
   // Use the same already-composited layer shown in the viewfinder. Capture mode
   // hides editing guides before this frame is rendered.
   context.drawImage(decorationCanvas, 0, 0);
+  cues.shutter();
   $('flashOverlay').classList.remove('flash');
   void $('flashOverlay').offsetWidth;
   $('flashOverlay').classList.add('flash');
@@ -415,10 +499,10 @@ function makeStrip(frames) {
   return strip;
 }
 async function savePending() {
-  if(recorder.pending){await recorder.retry();return;}
-  if (!pendingPhoto) return;
+  if ($('toastRetry').disabled || (!pendingPhoto && !recorder.pending)) return;
   $('toastRetry').disabled = true;
   try {
+    if (recorder.pending) { await recorder.retry(); return; }
     const result = await api.savePhoto(pendingPhoto);
     photos.unshift(result); pendingPhoto = null; galleryAvailable = true;
     renderGallery(); toast('已保存到本地相册，留住一个好时光。');
@@ -430,17 +514,21 @@ async function capture() {
   if(['recording','paused'].includes(recorder.state)){recorder.stop();return;}
   if(recorder.busy||recorder.pending)return;
   if (!running || captureTask || pendingPhoto || !galleryAvailable || document.querySelector('dialog[open]')) return;
+  cues.stop();
   if(settings.mode==='video'){
     const [width,height]=resolution();
-    await recorder.start({width,height,microphone:$('recordAudio').checked,
+    await recorder.start({width,height,microphone:!demo && $('recordAudio').checked,
       metadata:{effect:EFFECTS[settings.effect].name,stickers:scene.nodes.map(n=>stickerById(n.stickerId).name),frame:scene.frame==='none'?'':FRAMES.find(f=>f.id===scene.frame).name},
       paint:(context,w,h)=>{context.drawImage(preview,0,0,w,h);scene.draw(context,w,h,false);}});
     return;
   }
-  const task = { cancelled: false }; captureTask = task;
-  updateControls(); $('cancelCapture').hidden = false;
+  cues.prepare();
+  const story=currentStory();
   const count = settings.mode === 'strip' ? 4 : 1;
   const shuffle = count===4 && settings.stripShuffle;
+  const task = { cancelled: false, intensity:shuffle && !settings.intensity ? 75 : settings.intensity };
+  captureTask = task;
+  updateControls(); $('cancelCapture').hidden = false;
   // Temporary shot effects belong to this capture, never to persisted preferences.
   const shotEffects = shuffle
     ? chooseEffects(EFFECTS.filter(e=>e.id!==0 && (!basicMode || e.css)),4).map(e=>e.id)
@@ -450,23 +538,27 @@ async function capture() {
   const frames = [];
   try {
     for (let i = 0; i < count; i++) {
-      task.effect=shotEffects[i];updateControls();renderMain();
-      const seconds = i === 0 && !shuffle ? settings.timer : Math.max(1, settings.timer);
-      await countdown(seconds, count > 1 ? '第 ' + (i+1) + ' / 4 张 · ' + (settings.stripShuffle?EFFECTS[task.effect].name:'换个表情吧') : '准备好，留住这一刻', task);
+      task.effect=shotEffects[i];task.shot=i;updateControls();renderMain();
+      const seconds = story ? Math.max(3, settings.timer) : i === 0 && !shuffle ? settings.timer : Math.max(1, settings.timer);
+      const instruction=story ? story.prompts[i] : shuffle ? EFFECTS[task.effect].name : '换个表情吧';
+      if (story) cues.prompt(instruction);
+      await countdown(seconds, count > 1 ? '第 ' + (i+1) + ' / 4 张 · ' + instruction : '准备好，留住这一刻', task);
       if (task.cancelled || !running) throw new Error('cancelled');
       frames.push(captureFrame());
       $('burstProgress').children[i].classList.add('done');
       if (i < count - 1) await wait(320, task);
     }
-    const output = count > 1 ? makeStrip(frames) : frames[0];
+    const output = story ? makeStoryCard(frames,story.id) : count > 1 ? makeStrip(frames) : frames[0];
     pendingPhoto = {
       data: output.toDataURL('image/png'), effect: [...new Set(shotEffects)].map(id=>EFFECTS[id].name).join('·'), mode: settings.mode,
+      story: story?.id,
       stickers: scene.nodes.map(n=>stickerById(n.stickerId).name),
       frame: scene.frame==='none' ? '' : FRAMES.find(f=>f.id===scene.frame).name
     };
     $('cancelCapture').hidden = true;
     await savePending();
   } catch (error) {
+    cues.stop();
     toast(error.message === 'cancelled' ? '已取消拍摄。' : error.message, error.message !== 'cancelled');
   } finally {
     $('countdownOverlay').hidden = true; $('cancelCapture').hidden = true; $('burstProgress').hidden = true;
@@ -478,30 +570,42 @@ function photoDate(photo, withTime = false) {
   return new Intl.DateTimeFormat('zh-CN', { month: '2-digit', day: '2-digit', ...(withTime ? {hour:'2-digit', minute:'2-digit'} : {}) }).format(new Date(photo.createdAt));
 }
 function createPhotoButton(photo, album = false) {
+  const theme = STORIES.find(s=>s.id===photo.story);
+  const titleText = theme ? theme.name+' · '+photo.effect : photo.effect;
   const button = document.createElement('button'); button.className = album ? 'album-photo' : 'recent-photo';
+  button.disabled=!!captureTask || recorder.busy;
   button.dataset.mode = photo.mode; button.dataset.photoId = photo.id;
-  button.setAttribute('aria-label', '查看' + photo.effect + (photo.kind==='video'?'视频，':'照片，') + photoDate(photo, true));
+  button.setAttribute('aria-label', '查看' + titleText + (photo.kind==='video'?'视频，':'照片，') + photoDate(photo, true));
   const img = document.createElement('img'); img.src = photo.thumbnail; img.alt = photo.effect; img.loading = 'lazy';
   img.addEventListener('error', () => { if (photo.kind!=='video' && img.src !== photo.url) img.src = photo.url; }, { once: true });
   button.append(img);
   if (album) {
-    const title = document.createElement('p'); title.textContent = photo.effect + (photo.kind==='video'?' · 视频 '+formatTime(photo.duration):photo.mode === 'strip' ? ' · 四连拍' : '') + (photo.stickers?.length ? ' · 贴纸' : '');
+    const title = document.createElement('p'); title.textContent = titleText + (photo.kind==='video'?' · 视频 '+formatTime(photo.duration):photo.mode === 'strip' ? ' · 四连拍' : '') + (photo.stickers?.length ? ' · 贴纸' : '');
     const date = document.createElement('small'); date.textContent = photoDate(photo, true) + '  /  ' + photo.width + ' × ' + photo.height;
     button.append(title, date);
   } else {
-    const date = document.createElement('span'); date.textContent = photoDate(photo) + ' · ' + photo.effect; button.append(date);
+    const date = document.createElement('span'); date.textContent = photoDate(photo) + ' · ' + (theme?.name||photo.effect); button.append(date);
   }
   button.addEventListener('click', () => showPhoto(photo.id));
   return button;
 }
+function galleryItems() {
+  if (!$('albumDialog').open || albumFilter==='all') return photos;
+  return photos.filter(photo => (photo.kind==='video' ? 'video' : photo.mode==='strip' ? 'strip' : 'single')===albumFilter);
+}
 function renderGallery() {
+  const items=galleryItems();
   $('recentCount').textContent = photos.length;
   $('albumCount').textContent = photos.length;
-  $('dialogPhotoCount').textContent = photos.length;
+  $('dialogPhotoCount').textContent = items.length;
   $('emptyGallery').hidden = photos.length > 0;
-  $('albumEmpty').hidden = photos.length > 0;
+  $('albumEmpty').hidden = items.length > 0;
+  $('albumEmpty').textContent = photos.length ? '这个分类还没有作品，试试其他分类。' : '还没有作品。拍一张照片，或录一段开心的小视频。';
   $('recentPhotos').replaceChildren(...photos.slice(0, 10).map((p) => createPhotoButton(p)));
-  if ($('albumDialog').open) $('albumGrid').replaceChildren(...photos.map((p) => createPhotoButton(p, true)));
+  if ($('albumDialog').open) {
+    for (const b of $('albumFilters').children) b.setAttribute('aria-pressed',String(b.dataset.media===albumFilter));
+    $('albumGrid').replaceChildren(...items.map((p) => createPhotoButton(p, true)));
+  }
 }
 async function loadGallery() {
   try {
@@ -524,33 +628,90 @@ function showPhoto(id) {
   $('deleteConfirmation').querySelector('p').textContent='将这'+(photo.kind==='video'?'段视频':'张照片')+'移到'+(isMac?'废纸篓':'回收站')+'？';
   $('photoInfo').textContent = photo.effect + (photo.stickers?.length ? ' · '+photo.stickers.length+' 张贴纸' : '') + (photo.frame ? ' · '+photo.frame : '') + '  ·  ' + photoDate(photo, true) + '  ·  ' + photo.width + ' × ' + photo.height + (photo.kind==='video'?' · '+formatTime(photo.duration)+(photo.audio?' · 有声':' · 无声'):'');
   $('deleteConfirmation').hidden = true;
-  $('previousPhoto').disabled = photos.indexOf(photo) === 0;
-  $('nextPhoto').disabled = photos.indexOf(photo) === photos.length - 1;
+  const items=galleryItems();
+  const theme=STORIES.find(s=>s.id===photo.story);
+  if (theme) $('photoInfo').textContent=theme.name+' · '+$('photoInfo').textContent;
+  $('previousPhoto').disabled = items.indexOf(photo) === 0;
+  $('nextPhoto').disabled = items.indexOf(photo) === items.length - 1;
   if (!$('photoDialog').open) $('photoDialog').showModal();
 }
 function movePhoto(direction) {
-  const index = photos.findIndex((p) => p.id === selectedPhotoId);
-  if (photos[index + direction]) showPhoto(photos[index + direction].id);
+  const items=galleryItems();
+  const index = items.findIndex((p) => p.id === selectedPhotoId);
+  if (items[index + direction]) showPhoto(items[index + direction].id);
 }
 async function safeAction(action) {
   try { return await action(); } catch (error) { toast('操作未完成：' + error.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, ''), true); }
 }
 
 $('startCamera').addEventListener('click', () => startCamera($('cameraSelect').value));
+$('demoCamera').addEventListener('click', startDemo);
+$('demoPose').addEventListener('click', () => {
+  if (!demo || captureTask) return;
+  demo.next(); renderMain(); queueThumbnails();
+});
+$('useCamera').addEventListener('click',()=>startCamera($('cameraSelect').value));
+$('cueMode').addEventListener('change',()=>{
+  settings.cues=$('cueMode').value;
+  cues.setMode(settings.cues);
+  persist();updateControls();
+});
+$('tryCue').addEventListener('click',()=>{
+  cues.preview();
+  if(cues.status==='unavailable')toast('音频暂不可用，请看画面提示。');
+});
+$('storySelect').addEventListener('change',()=>{
+  settings.story=$('storySelect').value;
+  persist();updateControls();
+});
+$('previewStories').addEventListener('click',()=>{
+  const cards=$('storyCards');
+  if (!cards.childElementCount) {
+    const bear=createBearStudio();
+    const frames=Array.from({length:4},(_,i)=>{
+      bear.draw(i,4/3,false,i);
+      const photo=document.createElement('canvas');
+      photo.width=320; photo.height=240;
+      photo.getContext('2d').drawImage(bear.canvas,0,0,320,240);
+      return photo;
+    });
+    for (const story of STORIES) {
+      const b=document.createElement('button');
+      b.dataset.story=story.id;
+      const name=document.createElement('strong');
+      name.textContent=story.name;
+      const prompts=document.createElement('span');
+      prompts.textContent=story.prompts.join(' · ');
+      b.append(makeStoryCard(frames,story.id),name,prompts);
+      b.addEventListener('click',()=>{
+        $('storySelect').value=story.id;
+        $('storySelect').dispatchEvent(new Event('change'));
+        $('storyDialog').close();
+      });
+      cards.append(b);
+    }
+  }
+  for(const b of cards.children)b.setAttribute('aria-pressed',String(b.dataset.story===settings.story));
+  $('storyDialog').showModal();
+});
 $('powerButton').addEventListener('click', stopCamera);
 $('cameraSelect').addEventListener('change', () => { if (running) startCamera($('cameraSelect').value); });
 $('shutter').addEventListener('click', capture);
 $('pauseRecording').addEventListener('click',()=>recorder.pause());
 $('aspectSelect').value=settings.aspect;$('sizeSelect').value=String(settings.size);
 $('aspectSelect').addEventListener('change',()=>{settings.aspect=$('aspectSelect').value;tracker.reset();persist();resizeViewfinder();updateControls();if(running)renderMain();});
-$('sizeSelect').addEventListener('change',()=>{const previous=settings.size;settings.size=Number($('sizeSelect').value);persist();updateControls();if(running){if((previous===3840)!==(settings.size===3840))startCamera($('cameraSelect').value);else renderMain();}});
+$('sizeSelect').addEventListener('change',()=>{const previous=settings.size;settings.size=Number($('sizeSelect').value);persist();updateControls();if(running){if(!demo && (previous===3840)!==(settings.size===3840))startCamera($('cameraSelect').value);else renderMain();}});
 function toggleFocus(force){const on=typeof force==='boolean'?force:!document.body.classList.contains('focus-mode');document.body.classList.toggle('focus-mode',on);$('focusButton').setAttribute('aria-pressed',String(on));$('focusButton').textContent=on?'⛶ 返回素材':'⛶ 大取景';}
 $('focusButton').addEventListener('click',()=>toggleFocus());
 $('cancelCapture').addEventListener('click', () => { if (captureTask) captureTask.cancelled = true; });
 $('toastRetry').addEventListener('click', savePending);
 $('intensity').value = settings.intensity;
 $('intensity').addEventListener('input', (e) => {
-  settings.intensity = Number(e.target.value); updateControls(); renderThumbnails();
+  const zeroChanged = !settings.intensity !== (e.target.value==='0');
+  settings.intensity = Number(e.target.value);
+  $('intensityValue').textContent=settings.intensity+'%';
+  if (zeroChanged && settings.mode==='strip' && settings.stripShuffle)updateControls();
+  queueThumbnails();
   if (running) renderMain();
   persist();
 });
@@ -569,7 +730,7 @@ $('freezeEffect').addEventListener('click', () => {
 $('resetEffectFocus').addEventListener('click', () => {
   settings.focus = {x:.5,y:.5}; persist(); if (running) renderMain();
 });
-$('timerSelect').addEventListener('change', (e) => { settings.timer = Number(e.target.value); persist(); });
+$('timerSelect').addEventListener('change', (e) => { settings.timer = Number(e.target.value); persist(); updateControls(); });
 $('stripShuffle').addEventListener('change', () => {if(captureTask||recorder.busy)return;settings.stripShuffle=$('stripShuffle').checked;persist();updateControls();});
 $('favoriteEffect').addEventListener('click', () => {
   if(captureTask||recorder.busy)return;
@@ -587,20 +748,39 @@ $('surpriseEffect').addEventListener('click', () => {
 });
 $('mirrorButton').addEventListener('click', () => { settings.mirror = !settings.mirror; tracker.reset(); persist(); updateControls(); renderThumbnails(); if (running) renderMain(); });
 $('gridButton').addEventListener('click', () => { settings.grid = !settings.grid; persist(); updateControls(); });
-document.querySelectorAll('.mode-button').forEach((button) => button.addEventListener('click', () => { settings.mode = button.dataset.mode;if(settings.mode!=='single'&&settings.size>1920){settings.size=1920;$('sizeSelect').value='1920';}persist();updateControls(); }));
+document.querySelectorAll('.mode-button').forEach((button) => button.addEventListener('click', () => {
+  cues.stop();
+  settings.mode=button.dataset.mode;
+  if (settings.mode!=='single' && settings.size>1920) {
+    settings.size=1920;
+    $('sizeSelect').value='1920';
+  }
+  persist();updateControls();
+  if (running)renderMain();
+}));
 document.querySelectorAll('[data-category]').forEach((button) => button.addEventListener('click', () => {
   category = button.dataset.category;
   document.querySelectorAll('[data-category]').forEach((b) => { b.classList.toggle('active', b === button); b.setAttribute('aria-pressed', String(b === button)); });
   buildEffects();
   updateCatalogEmpty();
 }));
-$('albumButton').addEventListener('click', async () => { await loadGallery(); $('albumDialog').showModal(); renderGallery(); });
+$('albumButton').addEventListener('click', async () => {
+  await loadGallery();
+  if (captureTask || recorder.busy || document.querySelector('dialog[open]')) return;
+  albumFilter='all';
+  if (!$('albumDialog').open) $('albumDialog').showModal();
+  renderGallery();
+});
+for(const button of $('albumFilters').children)button.addEventListener('click',()=>{
+  albumFilter=button.dataset.media;renderGallery();$('albumGrid').scrollTop=0;
+});
 $('helpButton').addEventListener('click', () => $('helpDialog').showModal());
 document.querySelectorAll('[data-close]').forEach((button) => button.addEventListener('click', () => $(button.dataset.close).close()));
 document.querySelectorAll('dialog').forEach((dialog) => dialog.addEventListener('click', (event) => {
   const r = dialog.getBoundingClientRect();
   if (event.target === dialog && (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom)) dialog.close();
 }));
+document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('close',queueThumbnails));
 document.querySelectorAll('[data-window]').forEach((button) => button.addEventListener('click', () => api.windowAction(button.dataset.window)));
 ['folderButton','albumFolder'].forEach((id) => $(id).addEventListener('click', () => safeAction(() => api.openFolder())));
 ['cameraSettings','helpCameraSettings'].forEach((id) => $(id).addEventListener('click', () => safeAction(() => api.openCameraSettings())));
@@ -620,10 +800,11 @@ $('confirmDelete').addEventListener('click', async () => {
   const deletingId = selectedPhotoId;
   const deleted = await safeAction(() => api.deletePhoto(deletingId));
   if (deleted) {
-    const index = photos.findIndex((p) => p.id === deletingId);
+    const index = galleryItems().findIndex((p) => p.id === deletingId);
     photos = photos.filter((p) => p.id !== deletingId); renderGallery();
     if (selectedPhotoId === deletingId) {
-      if (photos.length) showPhoto(photos[Math.min(index, photos.length - 1)].id);
+      const items=galleryItems();
+      if (items.length) showPhoto(items[Math.min(index, items.length - 1)].id);
       else $('photoDialog').close();
     }
     toast(isMac ? '已移到废纸篓。' : '已移到回收站。');
@@ -636,26 +817,49 @@ $('photoDialog').addEventListener('cancel', (event) => {
   if (!$('deleteConfirmation').hidden) { event.preventDefault(); $('deleteConfirmation').hidden = true; }
 });
 document.addEventListener('keydown', (event) => {
+  if (document.querySelector('dialog[open]')) {
+    if ($('photoDialog').open && $('deleteConfirmation').hidden && event.target.tagName!=='VIDEO') {
+      if (event.key==='ArrowLeft') movePhoto(-1);
+      if (event.key==='ArrowRight') movePhoto(1);
+    }
+    return;
+  }
+  if (event.ctrlKey || event.metaKey || event.altKey) {
+    if (event.key.toLowerCase()==='z' && (event.ctrlKey||event.metaKey) && !captureTask && !recorder.busy &&
+        panel==='stickers' && !/INPUT|SELECT|TEXTAREA/.test(event.target.tagName)) {
+      event.preventDefault(); scene.undo();
+    }
+    return;
+  }
   if(event.key==='Escape' && ['recording','paused'].includes(recorder.state)){recorder.stop();event.preventDefault();return;}
-  if(event.key==='Escape'&&!document.querySelector('dialog[open]'))toggleFocus(false);
   if (event.key === 'Escape' && captureTask) { captureTask.cancelled = true; event.preventDefault(); return; }
+  if(event.key==='Escape')toggleFocus(false);
   if (event.repeat || /INPUT|SELECT|TEXTAREA/.test(event.target.tagName)) return;
-  if (!document.querySelector('dialog[open]') && !captureTask && !recorder.busy && panel === 'stickers') {
+  if (!captureTask && !recorder.busy && panel === 'stickers') {
     if (event.key === 'Delete' && scene.current) { event.preventDefault(); scene.remove(); return; }
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') { event.preventDefault(); scene.undo(); return; }
   }
-  if(event.key.toLowerCase()==='f'&&!document.querySelector('dialog[open]')){event.preventDefault();toggleFocus();}
-  if (event.code === 'Space' && running && !document.querySelector('dialog[open]')) { event.preventDefault(); capture(); }
-  if ($('photoDialog').open && $('deleteConfirmation').hidden) {
-    if (event.key === 'ArrowLeft') movePhoto(-1);
-    if (event.key === 'ArrowRight') movePhoto(1);
-  }
+  if(event.key.toLowerCase()==='f'){event.preventDefault();toggleFocus();}
+  if (event.code === 'Space' && running) { event.preventDefault(); capture(); }
 });
 window.addEventListener('beforeunload', (event) => {
   if (pendingPhoto || captureTask || recorder.busy || recorder.pending) { event.preventDefault(); event.returnValue = false; }
 });
 window.addEventListener('unload', () => { releaseStream(); tracker.close(); recorder.cleanup(); });
-document.addEventListener('visibilitychange', () => { if(document.hidden && recorder.state==='recording'){recorder.pause();toast('窗口隐藏，录像已暂停。回来后可继续。');} if (document.hidden && captureTask) captureTask.cancelled = true; });
+function interruptCapture() {
+  cues.stop();
+  $('fullVideo').pause();
+  if (captureTask) captureTask.cancelled=true;
+  if (recorder.state==='starting') recorder.stop('窗口已隐藏，未开始录像。');
+  if (recorder.state==='recording') {
+    recorder.pause();
+    toast('窗口隐藏，录像已暂停。回来后可继续。');
+  }
+}
+api.onBackground(interruptCapture);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) interruptCapture();
+  else queueThumbnails();
+});
 navigator.mediaDevices?.addEventListener('devicechange', refreshDevices);
 document.querySelector('.brand').addEventListener('click', (event) => event.preventDefault());
 // Keep the composition guides over the image, excluding any letterboxing.
@@ -684,7 +888,7 @@ function drawDecorations() {
 function updateFaceStatus() {
   $('faceStatus').title = tracker.lastError || '';
   if (!scene.nodes.some(n=>n.follow)) { $('faceStatus').textContent=''; return; }
-  $('faceStatus').textContent = !running ? '开启摄像头后，头饰可跟着你动。' :
+  $('faceStatus').textContent = demo ? '配饰跟着小熊移动，拖动可手动摆放。' : !running ? '开启摄像头后，头饰可跟着你动。' :
     tracker.status==='loading' || tracker.status==='idle' ? '正在准备本地人脸跟随…' :
     tracker.status==='error' ? '跟随暂不可用，仍可拖动贴纸手动摆放。' :
     scene.face ? '● 正在跟随主要人脸 · 全程本地处理' :
@@ -793,6 +997,7 @@ $('followFace').addEventListener('change',()=>{
 for(const [id,method] of [['removeSticker','remove'],['clearStickers','clear'],['undoSticker','undo'],['duplicateSticker','duplicate'],['frontSticker','bringToFront']])$(id).addEventListener('click',()=>{if(!captureTask&&!recorder.busy)scene[method]();});
 $('resetLook').addEventListener('click',()=>{
   if(captureTask||recorder.busy)return;
+  $('lookSelect').value='';
   scene.remember();scene.nodes=[];scene.frame='none';scene.selected=null;scene.changed();
   settings.effect=0;settings.intensity=75;settings.speed=1;settings.freeze=reduceMotion;settings.focus={x:.5,y:.5};effectClock.configure(settings.speed,settings.freeze);$('intensity').value=75;persist();updateControls();renderThumbnails();if(running)renderMain();
   toast('已恢复原片，可以重新搭配啦。');

@@ -1,0 +1,94 @@
+.cue-controls, #demoTools, .story-options, .story-picker, #albumFilters {
+  display: flex;
+  align-items: center;
+}
+.cue-controls { gap: 4px; }
+.cue-controls select { max-width: 126px; }
+#tryCue { color: var(--green); background: var(--studio-sage); }
+#tryCue svg, .story-picker svg { display: block; width: 17px; height: 17px; }
+#cueStatus { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.cue-controls[data-status="unavailable"] #tryCue { color: var(--accent-dark); }
+.story-options {
+  flex: none;
+  gap: 13px;
+  margin: 7px 0 0;
+  padding: 6px 12px;
+  border-radius: 13px;
+  color: #255244;
+  background: #e3eee0;
+  font-size: 12px;
+}
+.story-options[data-story="space"] { background: #e1e8f6; color: #334b76; }
+.story-options[data-story="comic"] { background: #ffebad; color: #543821; }
+.story-options[data-story="garden"] { background: #f7e4db; color: #783921; }
+.story-picker { gap: 7px; font-weight: 600; }
+.story-picker select {
+  color: inherit;
+  font-size: 12px;
+  border: 1px solid #263d381f;
+  border-radius: 8px;
+  background: #fffffb;
+  padding: 5px 8px;
+  cursor: pointer;
+}
+#stripShuffleControl { margin-left: auto; color: inherit; font-size: 12px; cursor: pointer; }
+#previewStories { font-weight: 650; text-decoration: underline; text-underline-offset: 3px; padding: 6px; }
+#storyDialog { width: min(1020px, 92vw); }
+#storyCards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; padding: 24px; }
+#storyCards button {
+  background: var(--paper);
+  text-align: left;
+  padding: 10px;
+  border: 2px solid transparent;
+  border-radius: 15px;
+  box-shadow: 0 2px 7px #16393212;
+}
+#storyCards button:hover, #storyCards button[aria-pressed="true"] { border-color: var(--accent); }
+#storyCards canvas { display: block; width: 100%; border-radius: 8px; }
+#storyCards strong { display: block; font-size: 17px; margin: 16px 4px 7px; }
+#storyCards span { display: block; color: var(--muted); margin: 4px; font-size: 13px; line-height: 1.75; }
+#storyDialog > p { text-align: center; color: #385b50; padding: 0 20px 22px; }
+#demoTools { gap: 7px; }
+#demoTools button, #albumFilters button {
+  padding: 6px 12px;
+  font-size: 12px;
+  color: #375a4b;
+  background: #e5ecde;
+  border-radius: 9px;
+}
+#demoTools #useCamera { color: #97402e; background: #f7e4d8; }
+#albumFilters { gap: 8px; padding: 16px 26px 0; }
+#albumFilters button { padding: 8px 18px; font-size: 13px; }
+#albumFilters button[aria-pressed="true"] { color: white; background: #235a4c; }
+#albumFilters button:hover, #demoTools button:hover, #demoTools #useCamera:hover { filter: brightness(.95); }
+#albumGrid { max-height: calc(100vh - 355px); }
+#effectName { font-weight: 700; letter-spacing: .03em; color: var(--ink); font-size: 13px; }
+.story-options, .format-bar { white-space: nowrap; }
+.story-options + .capture-controls .shutter-wrap { min-width: 0; }
+/* Leave the centre of the picture clear while the photographer is posing. */
+#countdownOverlay {
+  inset: auto 0 66px;
+  flex-direction: row;
+  gap: 10px;
+  background: none;
+}
+#countdownNumber, #countdownLabel {
+  color: #fffaf0;
+  background: #103d33ed;
+  box-shadow: 0 2px 12px #13281c26;
+  text-shadow: none;
+  border-radius: 32px;
+}
+#countdownLabel { font-size: clamp(14px, 1.3vw, 20px); letter-spacing: .04em; font-weight: 600; padding: 11px 19px; }
+#countdownNumber { display: grid; place-items: center; font: 750 28px/1 system-ui; width: 52px; height: 52px; background: #ffcc76; color: #392920; }
+#burstProgress i { width: 22px; height: 6px; border-radius: 9px; box-shadow: 0 1px 4px #152f2640; }
+#burstProgress i.done { background: #ffc367; }
+.demo-on .live-badge i { background: #ffcc76; }
+@media (max-width: 1180px) {
+  .format-bar { gap: 7px; }
+  .format-bar #cueMode { padding-inline: 5px; max-width: 99px; }
+  .story-options { font-size: 11px; gap: 9px; padding: 5px 9px; }
+  .story-picker { gap: 5px; }
+  .story-picker select, #stripShuffleControl, #demoTools button { font-size: 11px; }
+  #demoTools button { padding: 6px 9px; }
+}

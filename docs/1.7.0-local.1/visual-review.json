@@ -1,0 +1,566 @@
+{
+  "source": "Built-in bear studio in an isolated library. Camera access stubbed to deny all requests.",
+  "reports": [
+    {
+      "name": "新版欢迎页",
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflows": false,
+      "preview": {
+        "x": 20,
+        "y": 189,
+        "width": 1026,
+        "height": 492
+      },
+      "controls": [
+        {
+          "selector": "#startCamera",
+          "x": 91.8125,
+          "y": 514.0625,
+          "width": 167.40625,
+          "height": 51.296875,
+          "visible": true
+        },
+        {
+          "selector": "#demoCamera",
+          "x": 272.546875,
+          "y": 514.0625,
+          "width": 127.703125,
+          "height": 51.296875,
+          "visible": true
+        },
+        {
+          "selector": "#focusButton",
+          "x": 970.375,
+          "y": 143,
+          "width": 75.625,
+          "height": 34,
+          "visible": true
+        },
+        {
+          "selector": "#cueMode",
+          "x": 375,
+          "y": 143,
+          "width": 90,
+          "height": 34,
+          "visible": true
+        },
+        {
+          "selector": "#albumButton",
+          "x": 1288.0625,
+          "y": 43,
+          "width": 129.9375,
+          "height": 39,
+          "visible": true
+        },
+        {
+          "selector": "#surpriseEffect",
+          "x": 1318.921875,
+          "y": 413,
+          "width": 83.078125,
+          "height": 29,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "name": "紧凑欢迎页",
+      "viewport": [
+        1040,
+        760
+      ],
+      "overflows": false,
+      "preview": {
+        "x": 13,
+        "y": 139,
+        "width": 684,
+        "height": 425.34375
+      },
+      "controls": [
+        {
+          "selector": "#startCamera",
+          "x": 52.671875,
+          "y": 409.6875,
+          "width": 119.40625,
+          "height": 41,
+          "visible": true
+        },
+        {
+          "selector": "#demoCamera",
+          "x": 181.078125,
+          "y": 409.6875,
+          "width": 107.125,
+          "height": 41,
+          "visible": true
+        },
+        {
+          "selector": "#focusButton",
+          "x": 627.375,
+          "y": 96,
+          "width": 69.625,
+          "height": 34,
+          "visible": true
+        },
+        {
+          "selector": "#cueMode",
+          "x": 335,
+          "y": 96,
+          "width": 80,
+          "height": 34,
+          "visible": true
+        },
+        {
+          "selector": "#albumButton",
+          "x": 894.0625,
+          "y": 37,
+          "width": 129.9375,
+          "height": 39,
+          "visible": true
+        },
+        {
+          "selector": "#surpriseEffect",
+          "x": 932.921875,
+          "y": 358,
+          "width": 79.078125,
+          "height": 27,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "name": "小熊试装",
+      "viewport": [
+        1040,
+        760
+      ],
+      "overflows": false,
+      "preview": {
+        "x": 13,
+        "y": 139,
+        "width": 684,
+        "height": 430
+      },
+      "controls": [
+        {
+          "selector": "#demoPose",
+          "x": 13,
+          "y": 577,
+          "width": 62,
+          "height": 27,
+          "visible": true
+        },
+        {
+          "selector": "#useCamera",
+          "x": 82,
+          "y": 577,
+          "width": 84,
+          "height": 27,
+          "visible": true
+        },
+        {
+          "selector": "#shutter",
+          "x": 327,
+          "y": 610,
+          "width": 56,
+          "height": 56,
+          "visible": true
+        },
+        {
+          "selector": "#mirrorButton",
+          "x": 665,
+          "y": 630.5,
+          "width": 32,
+          "height": 35,
+          "visible": true
+        },
+        {
+          "selector": "#timerSelect",
+          "x": 609,
+          "y": 631.5,
+          "width": 51,
+          "height": 33,
+          "visible": true
+        },
+        {
+          "selector": "#freezeEffect",
+          "x": 954,
+          "y": 644.90625,
+          "width": 58,
+          "height": 30,
+          "visible": true
+        },
+        {
+          "selector": "#resetEffectFocus",
+          "x": 954,
+          "y": 682.40625,
+          "width": 58,
+          "height": 31.59375,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "name": "四格故事样片",
+      "viewport": [
+        980,
+        720
+      ],
+      "overflows": false,
+      "preview": {
+        "x": 13,
+        "y": 139,
+        "width": 624,
+        "height": 344
+      },
+      "controls": [
+        {
+          "selector": "[data-close=\"storyDialog\"]",
+          "x": 877,
+          "y": 112.671875,
+          "width": 36,
+          "height": 36,
+          "visible": true
+        },
+        {
+          "selector": "#storyCards [data-story=\"space\"]",
+          "x": 65,
+          "y": 200.171875,
+          "width": 272.65625,
+          "height": 370.65625,
+          "visible": true
+        },
+        {
+          "selector": "#storyCards [data-story=\"garden\"]",
+          "x": 353.65625,
+          "y": 200.171875,
+          "width": 272.671875,
+          "height": 370.65625,
+          "visible": true
+        },
+        {
+          "selector": "#storyCards [data-story=\"comic\"]",
+          "x": 642.328125,
+          "y": 200.171875,
+          "width": 272.65625,
+          "height": 370.65625,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "name": "紧凑四格故事",
+      "viewport": [
+        980,
+        720
+      ],
+      "overflows": false,
+      "preview": {
+        "x": 13,
+        "y": 139,
+        "width": 624,
+        "height": 344
+      },
+      "controls": [
+        {
+          "selector": "#demoPose",
+          "x": 13,
+          "y": 491,
+          "width": 62,
+          "height": 27,
+          "visible": true
+        },
+        {
+          "selector": "#useCamera",
+          "x": 82,
+          "y": 491,
+          "width": 84,
+          "height": 27,
+          "visible": true
+        },
+        {
+          "selector": "#shutter",
+          "x": 297,
+          "y": 570,
+          "width": 56,
+          "height": 56,
+          "visible": true
+        },
+        {
+          "selector": "#mirrorButton",
+          "x": 605,
+          "y": 590.5,
+          "width": 32,
+          "height": 35,
+          "visible": true
+        },
+        {
+          "selector": "#timerSelect",
+          "x": 549,
+          "y": 591.5,
+          "width": 51,
+          "height": 33,
+          "visible": true
+        },
+        {
+          "selector": "#storySelect",
+          "x": 82,
+          "y": 531,
+          "width": 113,
+          "height": 29,
+          "visible": true
+        },
+        {
+          "selector": "#previewStories",
+          "x": 344.328125,
+          "y": 532,
+          "width": 45,
+          "height": 27,
+          "visible": true
+        },
+        {
+          "selector": "#stripShuffle",
+          "x": 555,
+          "y": 538.5,
+          "width": 14,
+          "height": 14,
+          "visible": true
+        },
+        {
+          "selector": "#cueMode",
+          "x": 335,
+          "y": 96,
+          "width": 80,
+          "height": 34,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "name": "花园摄影棚",
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflows": false,
+      "preview": {
+        "x": 20,
+        "y": 189,
+        "width": 1026,
+        "height": 443
+      },
+      "controls": [
+        {
+          "selector": "#demoPose",
+          "x": 20,
+          "y": 639.5,
+          "width": 72,
+          "height": 28,
+          "visible": true
+        },
+        {
+          "selector": "#useCamera",
+          "x": 99,
+          "y": 639.5,
+          "width": 96,
+          "height": 28,
+          "visible": true
+        },
+        {
+          "selector": "#shutter",
+          "x": 502,
+          "y": 725,
+          "width": 62,
+          "height": 62,
+          "visible": true
+        },
+        {
+          "selector": "#mirrorButton",
+          "x": 1011,
+          "y": 749,
+          "width": 35,
+          "height": 35,
+          "visible": true
+        },
+        {
+          "selector": "#timerSelect",
+          "x": 951,
+          "y": 750,
+          "width": 51,
+          "height": 33,
+          "visible": true
+        },
+        {
+          "selector": "#storySelect",
+          "x": 99,
+          "y": 681,
+          "width": 120,
+          "height": 30,
+          "visible": true
+        },
+        {
+          "selector": "#stripShuffle",
+          "x": 955,
+          "y": 689,
+          "width": 14,
+          "height": 14,
+          "visible": true
+        },
+        {
+          "selector": "#cueMode",
+          "x": 387,
+          "y": 143,
+          "width": 90,
+          "height": 34,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "name": "四格动作提示",
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflows": false,
+      "preview": {
+        "x": 20,
+        "y": 189,
+        "width": 1026,
+        "height": 443
+      },
+      "controls": [
+        {
+          "selector": "#cancelCapture",
+          "x": 471.71875,
+          "y": 579,
+          "width": 122.5625,
+          "height": 35,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "name": "本地相册",
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflows": false,
+      "preview": {
+        "x": 20,
+        "y": 189,
+        "width": 1026,
+        "height": 443
+      },
+      "controls": [
+        {
+          "selector": "[data-close=\"albumDialog\"]",
+          "x": 1117,
+          "y": 240.09375,
+          "width": 36,
+          "height": 36,
+          "visible": true
+        },
+        {
+          "selector": ".album-photo",
+          "x": 284,
+          "y": 375.59375,
+          "width": 206,
+          "height": 212.796875,
+          "visible": true
+        },
+        {
+          "selector": "#albumFolder",
+          "x": 1035,
+          "y": 630.390625,
+          "width": 116,
+          "height": 38,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "name": "四格成片回看",
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflows": false,
+      "preview": {
+        "x": 20,
+        "y": 189,
+        "width": 1026,
+        "height": 443
+      },
+      "controls": [
+        {
+          "selector": "#exportPhoto",
+          "x": 1105,
+          "y": 798.484375,
+          "width": 90,
+          "height": 38,
+          "visible": true
+        },
+        {
+          "selector": "#nextPhoto",
+          "x": 1159,
+          "y": 420.484375,
+          "width": 40,
+          "height": 40,
+          "visible": true
+        },
+        {
+          "selector": "[data-close=\"photoDialog\"]",
+          "x": 1166,
+          "y": 54.5,
+          "width": 36,
+          "height": 36,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "name": "相机授权提示",
+      "viewport": [
+        980,
+        720
+      ],
+      "overflows": false,
+      "preview": {
+        "x": 13,
+        "y": 139,
+        "width": 624,
+        "height": 344
+      },
+      "controls": [
+        {
+          "selector": "#cameraSettings",
+          "x": 49.1875,
+          "y": 361.6875,
+          "width": 150.96875,
+          "height": 23,
+          "visible": true
+        },
+        {
+          "selector": "#startCamera",
+          "x": 49.1875,
+          "y": 310.6875,
+          "width": 119.40625,
+          "height": 38,
+          "visible": true
+        },
+        {
+          "selector": "#demoCamera",
+          "x": 177.59375,
+          "y": 310.6875,
+          "width": 107.125,
+          "height": 38,
+          "visible": true
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

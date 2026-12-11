@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 470" fill="none">
+  <defs>
+    <path id="spark" d="M0-17Q2-3 15 0Q2 2 0 17Q-2 2-15 0Q-2-3 0-17Z"/>
+    <path id="petal" d="M0 0C-14-11-12-27 0-27S14-11 0 0"/>
+    <g id="flower">
+      <use href="#petal"/><use href="#petal" transform="rotate(60)"/><use href="#petal" transform="rotate(120)"/>
+      <use href="#petal" transform="rotate(180)"/><use href="#petal" transform="rotate(240)"/><use href="#petal" transform="rotate(300)"/>
+      <circle r="9" fill="#ee7656"/>
+    </g>
+    <clipPath id="fox"><rect x="85" y="74" width="158" height="150" rx="4"/></clipPath>
+    <clipPath id="cat"><rect x="298" y="62" width="157" height="159" rx="4"/></clipPath>
+    <pattern id="screen" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+      <circle cx="1.5" cy="1.5" r="1" fill="#362d36" opacity=".16"/>
+    </pattern>
+    <pattern id="gingham" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path fill="#fff8d6" fill-opacity=".28" d="M0 0H12V24H0ZM0 0H24V12H0Z"/>
+    </pattern>
+    <linearGradient id="glass" x1="205" y1="237" x2="320" y2="362" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7bc0bc"/><stop offset=".48" stop-color="#376678"/><stop offset="1" stop-color="#233e52"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Loose paper shapes and the camera strap sit behind the photos. -->
+  <path d="M112 174C52 134 62 84 92 87S117 150 84 141S30 104 30 85" stroke="#83c7ad" stroke-width="2.5" stroke-dasharray="5 8" stroke-linecap="round"/>
+  <path d="M377 241C448 181 497 231 477 288S417 383 467 401Q497 412 513 381" stroke="#103b39" stroke-width="21" stroke-linecap="round"/>
+  <path d="M377 235C448 175 497 225 477 282S417 377 467 395Q497 406 513 375" stroke="#f6a966" stroke-width="16" stroke-linecap="round"/>
+  <path d="M380 235C448 175 497 225 477 282S417 377 467 395Q497 406 513 375" stroke="#ab523c" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round"/>
+
+  <!-- A fox in a gingham portrait. -->
+  <g transform="rotate(-14 164 154)">
+    <rect x="76" y="68" width="182" height="198" rx="8" fill="#071f22" opacity=".32"/>
+    <rect x="73" y="62" width="182" height="198" rx="8" fill="#fff4da"/>
+    <g clip-path="url(#fox)">
+      <path fill="#f4b861" d="M85 74H243V224H85Z"/>
+      <path fill="url(#gingham)" d="M85 74H243V224H85Z"/>
+      <path d="M111 224Q122 191 166 190Q208 190 220 224" fill="#547768"/>
+      <path d="M132 209L143 226M146 202L162 227M191 202L207 227M176 202L192 227" stroke="#a0d5b2" stroke-width="5"/>
+      <path d="M114 145Q93 125 101 94Q103 88 110 91Q137 98 150 125Q166 121 182 126Q196 97 221 92Q227 91 228 99Q233 126 216 146Q220 155 222 162L236 173Q217 205 168 209Q120 206 96 173L109 165Z" fill="#e8683a"/>
+      <path d="M116 135Q105 117 109 102Q125 107 137 128ZM194 130Q203 109 219 104Q222 121 214 136Z" fill="#8f4538"/>
+      <path d="M103 177Q138 161 166 186Q191 161 230 177Q207 207 166 209Q122 204 103 177Z" fill="#fff5dc"/>
+      <path d="M130 157Q137 146 146 157M184 157Q193 146 200 157M166 185Q156 196 150 185M166 185Q178 196 182 184" stroke="#392e33" stroke-width="4" stroke-linecap="round"/>
+      <path d="M154 176C152 169 178 169 177 175Q165 193 154 176Z" fill="#3a3034"/>
+      <ellipse cx="127" cy="166" rx="10" ry="5.5" fill="#ffb78e"/>
+      <ellipse cx="207" cy="166" rx="10" ry="5.5" fill="#ffb78e"/>
+      <path d="M149 136L145 131M158 133L156 127M193 143L197 139" stroke="#ffd38e" stroke-width="3.5" stroke-linecap="round"/>
+      <use href="#spark" fill="#fff6d5" transform="translate(163 97) scale(.58)"/>
+    </g>
+    <path d="M104 240Q128 232 143 240T182 239" stroke="#cd7956" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M132 56H192L188 77H134Z" fill="#ffbbae" opacity=".83"/>
+    <path d="M141 56L144 76M153 56L156 76M165 56L168 76M177 56L180 76" stroke="#fff5da" stroke-width="3" opacity=".5"/>
+  </g>
+
+  <!-- A midnight-blue kitten with a sunny flower. -->
+  <g transform="rotate(13 377 147)">
+    <rect x="290" y="57" width="181" height="209" rx="8" fill="#0b272a" opacity=".35"/>
+    <rect x="286" y="50" width="181" height="209" rx="8" fill="#fff8e8"/>
+    <g clip-path="url(#cat)">
+      <path fill="#efaaab" d="M298 62H455V221H298Z"/>
+      <path fill="url(#screen)" d="M298 62H455V221H298Z"/>
+      <circle cx="375" cy="145" r="72" fill="#f6c4bf"/>
+      <path d="M328 229C323 196 341 183 374 183Q426 183 430 229" fill="#48647b"/>
+      <path d="M352 224Q365 182 394 224Z" fill="#ecdfc9"/>
+      <path d="M321 129L325 87Q327 80 332 84L359 108Q377 104 394 108L419 86Q426 81 427 91L431 132Q447 171 419 188Q402 201 378 199Q333 201 319 178Q307 159 321 129Z" fill="#35495e"/>
+      <path d="M331 116L332 96L347 111ZM406 111L420 98L420 119Z" fill="#ef9a9e"/>
+      <path d="M365 109L367 119M377 108L377 119M389 109L386 118" stroke="#6e93a4" stroke-width="5.5" stroke-linecap="round"/>
+      <ellipse cx="352" cy="145" rx="12" ry="14" fill="#ffecb2"/>
+      <ellipse cx="402" cy="145" rx="12" ry="14" fill="#ffecb2"/>
+      <ellipse cx="355" cy="144" rx="6.5" ry="10" fill="#152d42"/>
+      <ellipse cx="405" cy="144" rx="6.5" ry="10" fill="#152d42"/>
+      <circle cx="357" cy="140" r="2.5" fill="#fff"/><circle cx="407" cy="140" r="2.5" fill="#fff"/>
+      <path d="M369 157Q377 154 385 157Q380 169 377 168Q373 166 369 157Z" fill="#f8a8a2"/>
+      <path d="M377 168Q371 178 363 170M377 168Q383 178 391 170M341 163L309 160M341 170L310 175M412 163L443 160M412 170L443 175" stroke="#f7e8c8" stroke-width="2.2" stroke-linecap="round"/>
+      <g fill="#ffa3a0"><ellipse cx="347" cy="165" rx="7" ry="4"/><ellipse cx="406" cy="165" rx="7" ry="4"/></g>
+      <path d="M321 206Q315 195 307 193M323 210Q327 199 338 198" stroke="#50775f" stroke-width="5" stroke-linecap="round"/>
+      <use href="#flower" fill="#ffde79" transform="translate(327 118) rotate(12) scale(.65)"/>
+      <use href="#spark" fill="#fff9d2" transform="translate(389 84) scale(.55)"/>
+    </g>
+    <path d="M350 48Q351 32 364 34T376 48V76Q375 86 367 84Q361 84 361 75V48" stroke="#56a489" stroke-width="4" stroke-linecap="round"/>
+    <path d="M411 237Q402 225 398 236Q395 244 411 249Q426 244 424 236Q419 225 411 237" fill="#e67a68"/>
+  </g>
+
+  <!-- Wildflower and sprigs. -->
+  <g stroke="#a6cb97" stroke-width="4" stroke-linecap="round">
+    <path d="M151 364Q85 339 61 259M128 386Q91 395 56 371"/>
+    <path d="M402 374Q463 365 497 307"/>
+  </g>
+  <g fill="#8cc8a9">
+    <path d="M87 314Q43 324 27 286Q68 277 87 314M99 334Q94 291 115 277Q131 315 99 334"/>
+    <path d="M461 344Q455 301 472 294Q494 316 461 344"/>
+    <path d="M474 345Q502 313 534 324Q522 352 474 345"/>
+    <path d="M439 360Q474 355 486 377Q459 388 439 360"/>
+  </g>
+  <g fill="#c7db93"><path d="M91 387Q53 392 45 359Q74 355 91 387M103 388Q77 353 91 335Q115 349 103 388"/></g>
+  <use href="#flower" fill="#f9cc61" transform="translate(61 251) rotate(-6) scale(1.04)"/>
+  <circle cx="61" cy="251" r="4.8" fill="#a54b39"/>
+
+  <!-- Cream and persimmon instant camera with a layered glass lens. -->
+  <g transform="rotate(-7 271 305)">
+    <rect x="129" y="229" width="297" height="178" rx="31" fill="#0b2929" opacity=".5"/>
+    <path d="M224 189H311L331 223H204Z" fill="#c5d8c5" stroke="#1c413f" stroke-width="5" stroke-linejoin="round"/>
+    <rect x="155" y="196" width="42" height="27" rx="9" fill="#ff8660" stroke="#23423f" stroke-width="5"/>
+    <rect x="347" y="196" width="40" height="30" rx="7" fill="#c6d8c4" stroke="#23423f" stroke-width="5"/>
+    <rect x="111" y="257" width="31" height="38" rx="11" stroke="#1d413e" stroke-width="5" fill="#dfdac3"/>
+    <rect x="401" y="253" width="31" height="38" rx="11" stroke="#1d413e" stroke-width="5" fill="#dfdac3"/>
+    <rect x="122" y="208" width="298" height="184" rx="29" fill="#f8eace" stroke="#1c413e" stroke-width="5"/>
+    <path d="M125 271H417V363Q417 389 391 389H152Q125 389 125 363Z" fill="#f57c5a"/>
+    <path d="M125 335H417V363Q417 389 391 389H152Q125 389 125 363Z" fill="#d86647"/>
+    <path d="M125 336H418V363Q418 389 391 389H151Q125 389 125 363Z" fill="url(#screen)"/>
+    <path d="M129 270H412" stroke="#e6634b" stroke-width="3"/>
+    <rect x="143" y="222" width="58" height="33" rx="9" fill="#e8b065" stroke="#244a47" stroke-width="3.5"/>
+    <rect x="149" y="228" width="46" height="21" rx="4" fill="#fff5dd"/>
+    <path d="M157 230V247M164 230V247M171 230V247M178 230V247M185 230V247" stroke="#f5cf92" stroke-width="3"/>
+    <rect x="349" y="223" width="49" height="32" rx="8" fill="#32565a" stroke="#244442" stroke-width="3"/>
+    <rect x="357" y="229" width="33" height="20" rx="4" fill="#6fb5b3"/>
+    <path d="M367 229H379L366 249H359Z" fill="#d1f0db" opacity=".64"/>
+    <circle cx="331" cy="228" r="5" fill="#ef7358"/>
+    <circle cx="165" cy="316" r="20" fill="#9d4035"/>
+    <circle cx="164" cy="313" r="19" fill="#fff1d8" stroke="#244242" stroke-width="3.5"/>
+    <circle cx="164" cy="313" r="12" fill="#f5b242"/>
+    <path d="M160 307Q164 303 169 307" stroke="#fff4d7" stroke-width="3" stroke-linecap="round"/>
+    <g stroke="#9f453c" stroke-width="5" stroke-linecap="round"><path d="M362 311H392M362 321H392M362 331H392"/></g>
+    <path d="M145 367H187" stroke="#eed9bb" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="276" cy="308" r="81" fill="#873b38" opacity=".62"/>
+    <circle cx="271" cy="300" r="82" fill="#fbf0d0" stroke="#243f40" stroke-width="5"/>
+    <circle cx="271" cy="300" r="70" fill="#2a5051"/>
+    <circle cx="271" cy="300" r="65" stroke="#9ac1aa" stroke-width="4" stroke-dasharray="1 5"/>
+    <circle cx="271" cy="300" r="55" fill="url(#glass)" stroke="#17363e" stroke-width="5"/>
+    <path d="M223 310Q238 341 271 345Q312 346 322 301Q303 329 272 326Q242 325 223 310" fill="#82d4c4" opacity=".62"/>
+    <circle cx="271" cy="300" r="35" fill="#1a3244"/>
+    <circle cx="271" cy="300" r="25" fill="#142938"/>
+    <path d="M255 265Q239 270 236 285" stroke="#b6e5d1" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="259" cy="285" rx="12" ry="8" transform="rotate(-35 259 285)" fill="#fff3d4"/>
+    <use href="#spark" transform="translate(294 320) scale(.58)" fill="#fbefc8"/>
+    <circle cx="282" cy="306" r="3" fill="#a1c9d7"/>
+  </g>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M209 44L202 22M231 41L233 13M252 47L266 26" stroke="#f9d677" stroke-width="6"/>
+    <path d="M85 218L61 206M89 202L78 187" stroke="#fff0bc" stroke-width="5"/>
+    <path d="M489 132L509 119M492 149L526 146M488 163L509 171" stroke="#e89380" stroke-width="5"/>
+    <path d="M128 419Q142 401 156 423T187 427" stroke="#80c1a4" stroke-width="4"/>
+    <path d="M250 417Q274 439 296 420" stroke="#f8db96" stroke-width="3.5"/>
+    <path d="M502 262Q523 274 528 244" stroke="#80c5ae" stroke-width="4"/>
+  </g>
+  <g fill="#f8cc69">
+    <use href="#spark" transform="translate(56 122) scale(.88)"/>
+    <use href="#spark" transform="translate(505 211) scale(1.22)"/>
+    <use href="#spark" transform="translate(375 415) scale(1.14)"/>
+    <circle cx="99" cy="419" r="4"/><circle cx="462" cy="60" r="4"/>
+  </g>
+  <g fill="#fff1cb"><use href="#spark" transform="translate(87 43) scale(.53)"/><use href="#spark" transform="translate(480 98) scale(.6)"/><circle cx="34" cy="182" r="3"/><circle cx="469" cy="192" r="3.5"/></g>
+  <path d="M484 297C470 283 486 277 493 286C497 272 519 278 507 293L493 305Z" fill="#f28676"/>
+</svg>
