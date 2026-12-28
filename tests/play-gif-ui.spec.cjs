@@ -2,7 +2,7 @@ const {test,expect,_electron:electron}=require('@playwright/test');
 const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
 const {graphicsArgs}=require('../tools/test-graphics.cjs');
 const root=path.resolve(__dirname,'..');
-test.setTimeout(120000);
+if (!process.env.CI) test.setTimeout(120000);
 
 async function launch(){
   const dir=await fs.mkdtemp(path.join(os.tmpdir(),'snapjoy-gif-ui-'));

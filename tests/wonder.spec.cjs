@@ -2,7 +2,7 @@ const {test,expect,_electron:electron}=require('@playwright/test');
 const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
 const {graphicsArgs}=require('../tools/test-graphics.cjs');
 const root=path.resolve(__dirname,'..');
-test.setTimeout(process.env.CI?180000:120000);
+if (!process.env.CI) test.setTimeout(120000);
 async function launch(dir){
   const env={...process.env,LUMI_TEST:'1',LUMI_TEST_DATA:dir};delete env.ELECTRON_RUN_AS_NODE;
   const app=await electron.launch({args:[root,'--use-fake-device-for-media-stream',...graphicsArgs],env,timeout:60000});

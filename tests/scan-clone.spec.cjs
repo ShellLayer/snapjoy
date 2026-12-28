@@ -3,7 +3,7 @@ const path = require('node:path');
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const { graphicsArgs } = require('../tools/test-graphics.cjs');
-test.setTimeout(120000);
+if (!process.env.CI) test.setTimeout(120000);
 
 // Turn the same moving test camera from red to blue mid-shot. This lets us
 // verify the saved pixels and timing without inspecting the app's scan buffer.

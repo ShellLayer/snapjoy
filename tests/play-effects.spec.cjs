@@ -2,7 +2,7 @@ const {test,expect,_electron:electron}=require('@playwright/test');
 const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
 const {graphicsArgs}=require('../tools/test-graphics.cjs');
 const root=path.resolve(__dirname,'..');
-test.setTimeout(process.env.CI?180000:120000);
+if (!process.env.CI) test.setTimeout(120000);
 
 test('18 play effects render across five crops, preserve neutral strength and follow their motion and pointer controls',async()=>{
   const dir=await fs.mkdtemp(path.join(os.tmpdir(),'snapjoy-play-shaders-'));

@@ -42,27 +42,55 @@ permissions:
   contents: read
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.split.outputs.matrix }}
+    steps:
+      - id: split
+        env:
+          TARGET: ${{ inputs.target || 'all' }}
+          CHECKS: ${{ inputs.checks || 'full' }}
+          MACOS_IMAGE: ${{ inputs.macos_image || 'macos-15' }}
+        run: |
+          node <<'NODE'
+          const { TARGET, CHECKS, MACOS_IMAGE, GITHUB_OUTPUT } = process.env;
+          // Keep the full suite on each architecture. Split the slower software
+          // renderers across runners. Only one shard per architecture packages.
+          const platforms = [
+            ['macOS-Apple-Silicon', MACOS_IMAGE, 'arm64', 'arm64', 1, 'npm run dist:mac -- --arm64'],
+            ['macOS-Intel-Rosetta', MACOS_IMAGE, 'x64', 'arm64', 4, 'npm run dist:mac -- --x64'],
+            ['Windows-x64', 'windows-2025', 'x64', 'x64', 2, 'npm run dist -- --publish never']
+          ];
+          const include = [];
+          for (const [platform, runner, arch, tools, count, command] of platforms) {
+            if (TARGET !== 'all' && TARGET !== platform) continue;
+            const total = CHECKS === 'full' ? count : 1;
+            for (let i = 1; i <= total; i++) {
+              const name = i === 1 ? platform : platform + '-tests-' + i;
+              include.push({name, runner, arch, tools, command, shard:i+'/'+total, pack:i===1});
+            }
+          }
+          if (!include.length) throw new Error('Unknown target');
+          require('node:fs').appendFileSync(GITHUB_OUTPUT, 'matrix='+JSON.stringify({include})+'\n');
+          NODE
+
   build:
-    name: Build ${{ matrix.name }}
-    runs-on: ${{ (matrix.runner == 'macos-15' && inputs.macos_image) || matrix.runner }}
-    timeout-minutes: 35
+    needs: plan
+    name: ${{ matrix.name }} (${{ matrix.shard }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
     env:
       SNAPJOY_PACKAGE_ARCH: ${{ matrix.arch }}
     strategy:
       fail-fast: false
-      matrix:
-        # x64 Mac uses Rosetta because Intel-hosted VMs expose no WebGL.
-        include: ${{ fromJSON(
-          inputs.target == 'macOS-Apple-Silicon' && '[{"name":"macOS-Apple-Silicon","runner":"macos-15","arch":"arm64","tools-arch":"arm64","command":"npm run dist:mac -- --arm64"}]' ||
-          inputs.target == 'macOS-Intel-Rosetta' && '[{"name":"macOS-Intel-Rosetta","runner":"macos-15","arch":"x64","tools-arch":"arm64","command":"npm run dist:mac -- --x64"}]' ||
-          inputs.target == 'Windows-x64' && '[{"name":"Windows-x64","runner":"windows-2025","arch":"x64","tools-arch":"x64","command":"npm run dist -- --publish never"}]' ||
-          '[{"name":"macOS-Apple-Silicon","runner":"macos-15","arch":"arm64","tools-arch":"arm64","command":"npm run dist:mac -- --arm64"},{"name":"macOS-Intel-Rosetta","runner":"macos-15","arch":"x64","tools-arch":"arm64","command":"npm run dist:mac -- --x64"},{"name":"Windows-x64","runner":"windows-2025","arch":"x64","tools-arch":"x64","command":"npm run dist -- --publish never"}]') }}
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          architecture: ${{ matrix.tools-arch }}
+          architecture: ${{ matrix.tools }}
           cache: npm
       - name: Read release version
         id: release
@@ -78,26 +106,28 @@ jobs:
         run: node tools/probe-graphics.cjs
       - name: Run functional and platform tests
         if: inputs.checks != 'studio'
-        run: npm test
+        run: npm test -- --shard=${{ matrix.shard }} --max-failures=0
       - name: Run camera and recording regression tests
         if: inputs.checks == 'studio'
         env:
           SNAPJOY_TEST_PATTERN: ${{ inputs.test_pattern }}
         run: node tools/run-studio-tests.cjs
       - name: Build native packages
+        if: matrix.pack
         run: ${{ matrix.command }}
       - name: Verify macOS bundle metadata and signature
-        if: runner.os == 'macOS'
+        if: matrix.pack && runner.os == 'macOS'
         run: node tools/verify-mac-bundle.cjs
       - name: Check packaged app
+        if: matrix.pack
         env:
           DEBUG: pw:browser
         run: npm run smoke:package
       - name: Check Windows portable app
-        if: runner.os == 'Windows'
+        if: matrix.pack && runner.os == 'Windows'
         run: node tools/smoke-portable.cjs
       - name: Check Windows installer
-        if: runner.os == 'Windows'
+        if: matrix.pack && runner.os == 'Windows'
         run: node tools/smoke-installer.cjs
       - name: Preserve verification evidence
         if: always()
@@ -110,6 +140,7 @@ jobs:
           retention-days: 30
           if-no-files-found: warn
       - name: Upload verified packages
+        if: matrix.pack
         uses: actions/upload-artifact@v4
         with:
           name: packages-${{ matrix.name }}
@@ -138,7 +169,7 @@ jobs:
           path: release/${{ steps.release.outputs.version }}
           merge-multiple: true
       - name: Create checksums
-        run: node tools/release-files.cjs
+        run: node tools/release-files.cjs --all-platforms
       - name: Publish prerelease
         env:
           GH_TOKEN: ${{ github.token }}
@@ -152,5 +183,5 @@ jobs:
           fi
           gh release create "$TAG" "release/${VERSION}"/*.dmg "release/${VERSION}"/*.zip "release/${VERSION}"/*.exe "release/${VERSION}/SHA256SUMS.txt" \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "SnapJoy ${VERSION} · 面具派对与动态特效" \
+            --title "SnapJoy ${VERSION} · 趣玩相机与定格动画" \
             --notes-file "docs/releases/${VERSION}.md" --prerelease
