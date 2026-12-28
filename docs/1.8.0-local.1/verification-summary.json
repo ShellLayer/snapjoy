@@ -1,0 +1,262 @@
+{
+  "version": "1.8.0-local.1",
+  "date": "2026-12-29",
+  "platform": "Windows x64",
+  "full": {
+    "stats": {
+      "startTime": "2026-12-28T23:28:19.855Z",
+      "duration": 815762.474,
+      "expected": 38,
+      "skipped": 1,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "cases": [
+      {
+        "file": "booth.spec.cjs",
+        "title": "camera, every effect, true PNG capture, mirror, local persistence and privacy",
+        "status": "passed"
+      },
+      {
+        "file": "booth.spec.cjs",
+        "title": "four-shot strip, cancellation, double-click protection and safe deletion",
+        "status": "passed"
+      },
+      {
+        "file": "booth.spec.cjs",
+        "title": "permission denial explains recovery and camera startup can be retried",
+        "status": "passed"
+      },
+      {
+        "file": "booth.spec.cjs",
+        "title": "storage failure preserves an unsaved photo for retry; invalid payloads rejected",
+        "status": "passed"
+      },
+      {
+        "file": "booth.spec.cjs",
+        "title": "GPU fallback still photographs; missing or disconnected camera cannot leave stale capture active",
+        "status": "passed"
+      },
+      {
+        "file": "camera-cues.spec.cjs",
+        "title": "camera cues use only local Mandarin, drop stale speech, fall back to audible tones and stop on cancel",
+        "status": "passed"
+      },
+      {
+        "file": "discovery.spec.cjs",
+        "title": "favorites combine with search and category; random excludes the current effect and favorites survive restart",
+        "status": "passed"
+      },
+      {
+        "file": "discovery.spec.cjs",
+        "title": "surprise strip captures four actual distinct effects, saves their exact frames and restores unchanged preferences",
+        "status": "passed"
+      },
+      {
+        "file": "discovery.spec.cjs",
+        "title": "cancel discards an incomplete strip; failed save restores the effect and retries the identical completed photo",
+        "status": "passed"
+      },
+      {
+        "file": "gif-store.spec.cjs",
+        "title": "GIFs decode in order with exact timing, survive restart, export as GIF and use the correct trash path",
+        "status": "passed"
+      },
+      {
+        "file": "gif-store.spec.cjs",
+        "title": "GIF validation rejects broken streams and cancellation leaves the source frames intact",
+        "status": "passed"
+      },
+      {
+        "file": "macos.spec.cjs",
+        "title": "macOS has native menus, camera privacy routing and Dock window recreation",
+        "status": "skipped"
+      },
+      {
+        "file": "masks.spec.cjs",
+        "title": "mask cutouts align to both eyes across crops and tilt; new effects animate and return to original at zero strength",
+        "status": "passed"
+      },
+      {
+        "file": "masks.spec.cjs",
+        "title": "mask picker replaces only the mask, supports undo, and saves an exact composed photo with persistent settings",
+        "status": "passed"
+      },
+      {
+        "file": "play-effects.spec.cjs",
+        "title": "18 play effects render across five crops, preserve neutral strength and follow their motion and pointer controls",
+        "status": "passed"
+      },
+      {
+        "file": "play-gif-ui.spec.cjs",
+        "title": "bounce cancels without output, encodes both directions and plays in a GIF-only album",
+        "status": "passed"
+      },
+      {
+        "file": "play-gif-ui.spec.cjs",
+        "title": "stop-motion retains drafts, previews at a new speed, and retries a failed GIF save without ghost overlays",
+        "status": "passed"
+      },
+      {
+        "file": "playroom.spec.cjs",
+        "title": "all 152 vector stickers and 24 frames render distinctly, catalog search and categories work",
+        "status": "passed"
+      },
+      {
+        "file": "playroom.spec.cjs",
+        "title": "stickers drag, resize, rotate, undo and compose into exact PNG; scene persists",
+        "status": "passed"
+      },
+      {
+        "file": "playroom.spec.cjs",
+        "title": "face tracking can recover after a model error by restarting the camera",
+        "status": "passed"
+      },
+      {
+        "file": "playroom.spec.cjs",
+        "title": "offline face worker loads bundled model, locates a face and mirrors landmarks",
+        "status": "passed"
+      },
+      {
+        "file": "playroom.spec.cjs",
+        "title": "four-shot strips include decorations in every panel, random look and compact editor remain usable",
+        "status": "passed"
+      },
+      {
+        "file": "scan-clone.spec.cjs",
+        "title": "scan combines different moments in all directions, omits guides and cancels cleanly",
+        "status": "passed"
+      },
+      {
+        "file": "scan-clone.spec.cjs",
+        "title": "clone holds left exposure, supports a retake and keeps the right exposure free of guides",
+        "status": "passed"
+      },
+      {
+        "file": "story-cards.spec.cjs",
+        "title": "three story cards keep all four complete photographs at native size across five aspect ratios",
+        "status": "passed"
+      },
+      {
+        "file": "studio-story.spec.cjs",
+        "title": "bear dress-up changes pose, anchors a sticker and saves a single photo without opening devices, even at 4K",
+        "status": "passed"
+      },
+      {
+        "file": "studio-story.spec.cjs",
+        "title": "guided four-shot capture speaks the poses, preserves all four frames, and album navigation respects filters",
+        "status": "passed"
+      },
+      {
+        "file": "studio-story.spec.cjs",
+        "title": "cancelling a story stops the active voice, keeps no partial photo, and restart restores choices without auto-starting",
+        "status": "passed"
+      },
+      {
+        "file": "studio.spec.cjs",
+        "title": "five aspect ratios save their actual dimensions without stretching; focus view expands preview",
+        "status": "passed"
+      },
+      {
+        "file": "studio.spec.cjs",
+        "title": "face anchors and offsets persist, track movement at every ratio and legacy scenes still load",
+        "status": "passed"
+      },
+      {
+        "file": "studio.spec.cjs",
+        "title": "silent video records the composed frame, pauses, plays, seeks, exports and deletes",
+        "status": "passed"
+      },
+      {
+        "file": "studio.spec.cjs",
+        "title": "audio is opt-in and released after recording; camera interruption saves the video",
+        "status": "passed"
+      },
+      {
+        "file": "studio.spec.cjs",
+        "title": "recording save failure is retryable and malformed or unsolicited writes are rejected",
+        "status": "passed"
+      },
+      {
+        "file": "studio.spec.cjs",
+        "title": "full HD encoding produces a decodable file and microphone denial leaves recording available",
+        "status": "passed"
+      },
+      {
+        "file": "studio.spec.cjs",
+        "title": "high-resolution camera frames encode playable video at all five aspect ratios",
+        "status": "passed"
+      },
+      {
+        "file": "studio.spec.cjs",
+        "title": "a failed video chunk is retried in order without losing the video header",
+        "status": "passed"
+      },
+      {
+        "file": "wonder.spec.cjs",
+        "title": "36 creative shaders work across five crops, animate, respond to pointer position and return to neutral",
+        "status": "passed"
+      },
+      {
+        "file": "wonder.spec.cjs",
+        "title": "creative filters, freeze, speed and pointer work; exact PNG and settings persist without stealing sticker drags",
+        "status": "passed"
+      },
+      {
+        "file": "wonder.spec.cjs",
+        "title": "pointer-controlled spotlight movement is encoded into the actual recorded video",
+        "status": "passed"
+      }
+    ]
+  },
+  "recheck": {
+    "stats": {
+      "startTime": "2026-12-28T23:33:12.352Z",
+      "duration": 164689.21699999998,
+      "expected": 4,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "cases": [
+      {
+        "file": "play-gif-ui.spec.cjs",
+        "title": "bounce cancels without output, encodes both directions and plays in a GIF-only album",
+        "status": "passed"
+      },
+      {
+        "file": "play-gif-ui.spec.cjs",
+        "title": "stop-motion retains drafts, previews at a new speed, and retries a failed GIF save without ghost overlays",
+        "status": "passed"
+      },
+      {
+        "file": "scan-clone.spec.cjs",
+        "title": "scan combines different moments in all directions, omits guides and cancels cleanly",
+        "status": "passed"
+      },
+      {
+        "file": "scan-clone.spec.cjs",
+        "title": "clone holds left exposure, supports a retake and keeps the right exposure free of guides",
+        "status": "passed"
+      }
+    ]
+  },
+  "scope": [
+    "The full regression run began before final keyboard, playback, timing and resolution preference adjustments. Four integrated play cases ran again against the final code. These cases do not add to the suite count.",
+    "The examples and interactive checks used an illustrated bear, synthetic video or fake devices and isolated libraries.",
+    "The packaged smoke check encodes and decodes GIF in memory. Local gallery writes are tested in the source build with a temporary library.",
+    "No macOS build or installer release was performed."
+  ],
+  "visualScenarios": 13,
+  "controlChecks": 99,
+  "deviceRequestsInIllustration": 0,
+  "visualErrors": [],
+  "exampleGif": {
+    "frames": 30,
+    "distinct": 16,
+    "reverse": true
+  },
+  "windowsPackageVerified": true,
+  "matchedRuntimeFiles": 15,
+  "macOSBuildVerified": false
+}

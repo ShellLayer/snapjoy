@@ -1,0 +1,87 @@
+{
+  "version": "1.8.0-local.1",
+  "checkedAt": "2026-12-28T23:34:04.416Z",
+  "checks": [
+    {
+      "file": "electron/main.cjs",
+      "sha256": "ab0887a44f1825818f4973a7b76e926a40377ef755f70f9d2c80d02710a37d98",
+      "matches": true
+    },
+    {
+      "file": "electron/preload.cjs",
+      "sha256": "72d3f0bc622d85dffe26890deaea399254cb2b5b8d713283f37ebb655a020e4c",
+      "matches": true
+    },
+    {
+      "file": "src/index.html",
+      "sha256": "0bc64de76c03baabc8da7b7a129ec309203cf8f4636b83945ac4b92ddd585f6a",
+      "matches": true
+    },
+    {
+      "file": "src/app.js",
+      "sha256": "2fc18a46e14e51e89eef3f49242bd7a6bc138f6c245948a418256e71c54ae352",
+      "matches": true
+    },
+    {
+      "file": "src/bear-studio.js",
+      "sha256": "bfdb78c073e7810e8c3f0de807a782ad4989c4145a08a01818953247679f818b",
+      "matches": true
+    },
+    {
+      "file": "src/play-studio.css",
+      "sha256": "6f47444e198e5ce5a2c4d8ace1724f93f46299a8f206aa1adb8cbb5afb8abe86",
+      "matches": true
+    },
+    {
+      "file": "src/play-studio.js",
+      "sha256": "f9c8dcf2405446f05f3adda107d973d6d0e888f94ae440fdc8a76f04c6642f8e",
+      "matches": true
+    },
+    {
+      "file": "src/gif-encoder.js",
+      "sha256": "e2f916f13329d176c326dfc9b6c17a4c085d22bdc28839ab552aa9d1f2c0a4a6",
+      "matches": true
+    },
+    {
+      "file": "src/gif-worker.js",
+      "sha256": "9596f62ff413ff7717cc251e66ccb515850f0342c834265324d7e491a48f88de",
+      "matches": true
+    },
+    {
+      "file": "src/vendor/gifenc/gifenc.esm.js",
+      "sha256": "cec614f6b77348eb6ea6a64921bab65e72d5e7f839a097c8fda8fc883c3146f7",
+      "matches": true
+    },
+    {
+      "file": "src/vendor/gifenc/LICENSE.md",
+      "sha256": "1610b01533a777ff952669a7d4fcb1e03b0d088c3409fd606d130f2d97cb017f",
+      "matches": true
+    },
+    {
+      "file": "src/play-art/bounce.svg",
+      "sha256": "1bacccdd35623e52c36336f38f6d9f48ebdc64715fc0eabc39b7c95eaa5cb1d9",
+      "matches": true
+    },
+    {
+      "file": "src/play-art/stopmotion.svg",
+      "sha256": "6e29c8316c6d56321806a252bb76c19b10b6f6e824ee6ce711bb90d878f18bda",
+      "matches": true
+    },
+    {
+      "file": "src/play-art/clone.svg",
+      "sha256": "85530e8e928b5c5e5ff0682d6433a7caa3c3171aabc2a1826fe9f64dac4baf6a",
+      "matches": true
+    },
+    {
+      "file": "src/play-art/scan.svg",
+      "sha256": "effa846a75a49cf2a7abf99715ffdbc1137708d4fc0087a16f4da4a03e923c3c",
+      "matches": true
+    }
+  ],
+  "manifest": {
+    "name": "snapjoy",
+    "version": "1.8.0-local.1",
+    "main": "electron/main.cjs",
+    "matches": true
+  }
+}

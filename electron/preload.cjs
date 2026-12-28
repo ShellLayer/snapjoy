@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('booth', Object.freeze({
   },
   listPhotos: () => ipcRenderer.invoke('photos:list'),
   savePhoto: (photo) => ipcRenderer.invoke('photos:save', photo),
+  saveGif: (gif) => ipcRenderer.invoke('photos:saveGif', gif),
   deletePhoto: (id) => ipcRenderer.invoke('photos:delete', id),
   exportPhoto: (id) => ipcRenderer.invoke('photos:export', id),
   showPhoto: (id) => ipcRenderer.invoke('photos:show', id),

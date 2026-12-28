@@ -52,16 +52,19 @@ export function createBearStudio() {
   scenery.width=canvas.width; scenery.height=canvas.height;
   scenery.getContext('2d').drawImage(canvas,0,0);
   const names=['微笑','眨眼','惊喜','大笑'];
-  let pose=0, lastTime=-1, previousAspect, lastPose, lastMirror, face;
-  function draw(time,aspect,mirror,shot) {
+  let pose=0, lastTime=-1, previousAspect, lastPose, lastMirror, lastSide, lastSway, face;
+  function draw(time,aspect,mirror,shot,side=0,sway=0) {
     const expression=(pose+(shot??0))%4;
     const t=Math.floor(time*18)/18;
-    if(t===lastTime && expression===lastPose && aspect===previousAspect && mirror===lastMirror)return face;
+    if(t===lastTime && expression===lastPose && aspect===previousAspect && mirror===lastMirror && side===lastSide && sway===lastSway)return face;
+    lastSway=sway;
+    lastSide=side;
     lastTime=t;lastPose=expression;previousAspect=aspect;lastMirror=mirror;
     const crop=cropRect(800,600,aspect);
-    const scale=Math.min(1,crop.width/435,crop.height/405);
-    const cx=400+Math.sin(t*1.4)*10*scale,cy=302+Math.sin(t*2.3)*5*scale;
-    const tilt=(expression===1?-.12:0)+Math.sin(t*1.65)*.047;
+    const scale=Math.min(1,crop.width/(side?840:435),crop.height/405);
+    const cx=400+side*(mirror?-1:1)*crop.width*.25+(Math.sin(t*1.4)*10+sway*67)*scale;
+    const cy=302+Math.sin(t*2.3)*5*scale+(side ? Math.max(0,crop.height*.5-290*scale) : 0);
+    const tilt=(expression===1?-.12:0)+Math.sin(t*1.65)*.047+sway*.25;
     c.drawImage(scenery,0,0,800,600);
     c.save();c.translate(cx,cy);c.scale(scale,scale);
     oval(0,257,155,173,'#e86f4d');

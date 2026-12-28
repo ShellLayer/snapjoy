@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="190" viewBox="0 0 320 190" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+      <circle cx="2.5" cy="2.5" r="1" fill="#487fa0" opacity=".27"/>
+    </pattern>
+    <pattern id="raster" width="3" height="5" patternUnits="userSpaceOnUse">
+      <path d="M0 1H3" stroke="#ebeaff" stroke-width="1.2" opacity=".37"/>
+    </pattern>
+    <path id="spark" d="M0-11Q1-2 10 0Q1 2 0 11Q-2 2-10 0Q-2-2 0-11"/>
+    <g id="ear">
+      <circle r="20" fill="#df8951" stroke="#244746" stroke-width="2.5"/>
+      <circle r="12.5" fill="#a05139"/>
+    </g>
+    <linearGradient id="light" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".7" stop-color="#8ef6ff" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#66c9ef" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="portrait"><rect x="50" y="14" width="220" height="162" rx="15"/></clipPath>
+  </defs>
+  <rect width="320" height="190" fill="#d9e5fa"/>
+  <circle cx="282" cy="37" r="59" fill="url(#dots)"/><circle cx="30" cy="153" r="61" fill="url(#dots)"/>
+  <rect x="52" y="19" width="220" height="162" rx="15" fill="#7591b4" opacity=".5"/>
+  <g clip-path="url(#portrait)">
+    <path fill="#576ca3" d="M48 12H273V179H48Z"/>
+    <path fill="#728ac6" d="M48 12H273V112H48Z"/>
+    <path d="M50 48H270M50 80H270M50 112H270M50 144H270M82 14V176M114 14V176M146 14V176M178 14V176M210 14V176M242 14V176" stroke="#c8edfb" stroke-opacity=".27" stroke-width="1.3"/>
+    <use href="#spark" x="76" y="41" fill="#ffecae"/>
+    <use href="#spark" transform="translate(203 148) scale(.6)" fill="#fff7cc"/>
+    <circle cx="253" cy="68" r="3" fill="#b7f5ea"/>
+    <circle cx="74" cy="151" r="4" fill="#a8c8e7"/>
+    <path d="M55 176Q58 143 110 140H145Q189 143 199 176" fill="#f77751" stroke="#234644" stroke-width="2.8"/>
+    <path d="M65 158Q117 182 187 157L193 165Q121 189 61 166Z" fill="#fff0ce"/>
+    <!-- The scan records the earlier position above the beam. -->
+    <use href="#ear" x="145" y="47"/><use href="#ear" x="220" y="47"/>
+    <path d="M68 112C66 95 99 91 117 85C133 80 117 68 133 52C155 27 207 30 225 50C243 67 255 87 231 94C213 99 188 102 189 112C193 144 164 157 129 157C92 157 64 143 68 112Z" fill="#eea15a" stroke="#264846" stroke-width="2.8"/>
+    <path d="M75 135Q126 173 184 131Q171 155 129 155Q88 155 75 135Z" fill="#db834b"/>
+    <path d="M171 41L167 34M179 40L179 31M186 40L189 33" stroke="#f5bb76" stroke-width="4.8"/>
+    <path d="M150 57Q156 52 161 55M200 55Q207 51 212 57" stroke="#9d5737" stroke-width="3.2"/>
+    <g fill="#463139">
+      <path d="M149 74C147 61 164 60 164 73C165 89 132 96 115 105C109 108 108 112 101 111C99 109 102 105 107 102C123 94 151 89 149 74Z"/>
+      <path d="M197 74C195 61 212 60 212 73C213 89 180 96 163 105C157 108 156 112 149 111C147 109 150 105 155 102C171 94 199 89 197 74Z"/>
+    </g>
+    <g fill="#fff4d2"><circle cx="154" cy="70" r="2.8"/><circle cx="202" cy="70" r="2.8"/></g>
+    <path d="M137 83Q138 87 120 92T83 111H98C108 98 130 102 142 89Q146 80 137 83ZM221 81Q227 84 216 90C203 98 188 98 177 112H164C172 98 196 95 210 86Q216 81 221 81Z" fill="#ef816d"/>
+    <ellipse cx="129" cy="128" rx="27" ry="21" fill="#ffe4b6"/>
+    <path d="M119 117Q129 110 139 117C139 124 130 126 129 126Q119 124 119 117Z" fill="#483039"/>
+    <ellipse cx="129" cy="135" rx="5.6" ry="6.6" fill="#49303a"/>
+    <path d="M68 29H99M59 37H81M240 44H268M224 97H259M226 103H245M72 94H97" stroke="#b3e9fa" stroke-width="2.5" opacity=".7"/>
+    <path d="M50 14H270V112H50Z" fill="url(#raster)"/>
+    <path d="M50 80H270V126H50Z" fill="url(#light)"/>
+  </g>
+  <rect x="50" y="14" width="220" height="162" rx="15" stroke="#234746" stroke-width="2.8"/>
+  <path d="M61 42V31Q61 25 67 25H79M241 25H253Q259 25 259 31V42M61 149V160Q61 166 67 166H79M241 166H253Q259 166 259 160V149" stroke="#ecfcfa" stroke-width="3"/>
+  <path d="M25 112H295" stroke="#0a789b" stroke-width="11" opacity=".38"/>
+  <path d="M25 112H295" stroke="#1fcbde" stroke-width="7"/>
+  <path d="M25 112H295" stroke="#fff" stroke-width="2.7"/>
+  <g fill="#c0fbff" stroke="#185e75" stroke-width="2.1"><circle cx="26" cy="112" r="6"/><circle cx="294" cy="112" r="6"/></g>
+  <path d="M24 56V89M15 81L24 90L33 81M286 128L294 136L302 128M286 139L294 147L302 139" stroke="#2a7188" stroke-width="3.6"/>
+  <use href="#spark" x="295" y="36" fill="#fffefa"/>
+  <use href="#spark" transform="translate(26 159) scale(.7)" fill="#fffefa"/>
+</svg>

@@ -8,6 +8,7 @@ import { EffectClock } from './effect-clock.js';
 import { createBearStudio } from './bear-studio.js';
 import { CameraCues } from './camera-cues.js';
 import { STORIES, makeStoryCard, storyLayout } from './story-cards.js';
+import { PlayStudio, findPlay } from './play-studio.js';
 
 const $ = (id) => document.getElementById(id);
 hydrateIcons();
@@ -59,6 +60,7 @@ const scene = new DecorationScene(() => {
 try { scene.restore(JSON.parse(localStorage.getItem('lumi:scene:v1') || '{}')); } catch {}
 const tracker = new FaceTracker((face) => { scene.face = face; updateFaceStatus(); drawDecorations(); }, updateFaceStatus);
 const settings = { effect: 0, intensity: 75, mirror: true, timer: 3, mode: 'single', stripShuffle:false, story:'', cues:'off', grid: false, aspect:'16:9', size:0, speed:1, freeze:reduceMotion, focus:{x:.5,y:.5} };
+settings.play='bounce';
 try {
   const saved = JSON.parse(localStorage.getItem('lumi:settings') || '{}');
   if (EFFECTS.some((e) => e.id === saved.effect)) settings.effect = saved.effect;
@@ -66,6 +68,10 @@ try {
   if (typeof saved.mirror === 'boolean') settings.mirror = saved.mirror;
   if ([0,3,5,10].includes(saved.timer)) settings.timer = saved.timer;
   if (['single','strip','video'].includes(saved.mode)) settings.mode = saved.mode;
+  if (saved.mode==='play' && findPlay(saved.play)) {
+    settings.mode='play';
+    settings.play=saved.play;
+  }
   if (typeof saved.stripShuffle === 'boolean') settings.stripShuffle = saved.stripShuffle;
   if (STORIES.some(story => story.id === saved.story)) settings.story = saved.story;
   if (['off','tone','voice'].includes(saved.cues)) settings.cues = saved.cues;
@@ -94,6 +100,11 @@ const currentStory = () => settings.mode==='strip' && STORIES.find(s=>s.id===set
 const recorder = new BoothRecorder(api, tick => {if(tick)$('recordingTime').textContent=formatTime(recorder.elapsed);else updateControls();}, result => { photos.unshift(result);renderGallery();toast('视频已保存到本地相册。'); }, (error,retry=false)=>toast(error.message,true,retry));
 const formatTime=seconds=>Math.floor(seconds/60).toString().padStart(2,'0')+':'+Math.floor(seconds%60).toString().padStart(2,'0');
 const persist = () => { try { localStorage.setItem('lumi:settings', JSON.stringify(settings)); } catch {} };
+const playMode=()=>settings.mode==='play'?settings.play:null;
+const studio=new PlayStudio({
+  refresh:()=>{updateControls();if(running)renderMain();},
+  changeMode,finish:()=>capture(true)
+});
 
 function initializeRenderers() {
   try {
@@ -174,6 +185,8 @@ function updateControls() {
   for(const id of ['aspectSelect','sizeSelect','lookSelect'])$(id).disabled=busy;
   $('sizeSelect').querySelector('[value="3840"]').disabled=settings.mode!=='single';
   $('sizeSelect').options[0].text=settings.mode==='single'?'相机原生':'相机原生 · 最高 1920';
+  $('sizeSelect').value=String(settings.mode==='single' ? settings.size : Math.min(settings.size,1920));
+  $('sizeSelect').title='';
   updateResolutionLabel();
   $('startCamera').disabled = connecting || busy;
   $('demoCamera').disabled = connecting || busy;
@@ -213,7 +226,7 @@ function updateControls() {
   $('motionSpeed').value = String(settings.speed);
   $('motionSpeed').disabled = motionBusy;
   $('freezeEffect').disabled = motionBusy;
-  $('freezeEffect').textContent = settings.freeze ? '继续动画' : '定格动画';
+  $('freezeEffect').textContent = settings.freeze ? '继续特效' : '暂停特效';
   $('freezeEffect').setAttribute('aria-pressed', String(settings.freeze));
   $('focusControls').hidden = !effect.interactive || basicMode;
   $('resetEffectFocus').disabled = motionBusy;
@@ -234,6 +247,7 @@ function updateControls() {
     button.setAttribute('aria-pressed', String(Number(button.dataset.effect) === activeEffect));
   });
   updateDecorControls();
+  studio.update({mode:playMode(),busy,running,pending:!!pendingPhoto || !galleryAvailable});
 }
 
 function filteredEffects() {
@@ -302,7 +316,8 @@ function queueThumbnails() {
 }
 document.querySelector('.effect-scroll').addEventListener('scroll',queueThumbnails,{passive:true});
 function resolution() {
-  const max=settings.mode==='video'||settings.mode==='strip'?1920:3840;
+  if(studio.first)return [studio.first.width,studio.first.height];
+  const max=['bounce','stopmotion'].includes(playMode())?640:settings.mode==='single'?3840:1920;
   // H.264 Level 4 supports 1080p, but not a 1920 x 1920 square. Keep every
   // aspect within the same pixel budget, including a camera left in 4K mode.
   return outputSize(demo?.canvas.width||video.videoWidth||1920,demo?.canvas.height||video.videoHeight||1080,ASPECTS[settings.aspect],Math.min(settings.size||max,max),settings.mode==='video'?1920*1080:Infinity);
@@ -312,14 +327,15 @@ function updateResolutionLabel(){
   const [w,h]=resolution();
   const layout=currentStory() && storyLayout(w,h);
   $('resolutionLabel').textContent=layout ? layout.width+' × '+layout.height+' · 四格' :
-    w+' × '+h+' · '+(settings.mode==='video'?'录像':settings.mode==='strip'?'单格':'照片');
+    w+' × '+h+' · '+(['bounce','stopmotion'].includes(playMode())?'GIF':settings.mode==='video'?'录像':settings.mode==='strip'?'单格':'照片');
   $('resolutionLabel').title='实际保存尺寸；根据摄像头原生画面居中裁切，不拉伸、不放大。录像按画幅自动适配，最长边 1920，方形最高 1440 × 1440；四连拍单格最长边 1920。';
 }
 
 function renderMain() {
   if (!running || (!demo && video.readyState < 2)) return;
   const time=effectClock.sample();
-  if (demo) scene.face=demo.draw(time, ASPECTS[settings.aspect],settings.mirror,captureTask?.shot);
+  if (demo) scene.face=demo.draw(time, ASPECTS[settings.aspect],settings.mirror,captureTask?.shot,studio.half,
+    reduceMotion ? 0 : captureTask?.sway);
   renderer.upload(demo?.canvas || video);
   const [width, height] = resolution();
   renderer.draw(captureTask?.effect ?? settings.effect, (captureTask?.intensity ?? settings.intensity)/100, settings.mirror, width, height, time, settings.focus);
@@ -329,8 +345,8 @@ function renderMain() {
 }
 function loop(time) {
   if (!running) return;
-  if (time - lastFrame >= 32) { renderMain(); lastFrame = time; }
-  if (!recorder.busy && time - lastThumbnails >= 240) { renderThumbnails(); lastThumbnails = time; }
+  if (!studio.playing && !captureTask?.sampling && time - lastFrame >= 32) { renderMain(); lastFrame = time; }
+  if (!recorder.busy && !captureTask && !studio.playing && time - lastThumbnails >= 240) { renderThumbnails(); lastThumbnails = time; }
   if (!demo && scene.nodes.some(n=>n.follow)) tracker.step(video, settings.mirror, time, ASPECTS[settings.aspect]);
   animation = requestAnimationFrame(loop);
 }
@@ -345,6 +361,7 @@ async function refreshDevices() {
   } catch { /* Enumeration is optional; default camera still works. */ }
 }
 function releaseStream() {
+  studio.stopPreview();
   cues.stop();
   demo = null;
   running = false;
@@ -375,7 +392,7 @@ function stopCamera() {
   recorder.stop();
   cameraRequest++;
   connecting = false;
-  if (captureTask) captureTask.cancelled = true;
+  cancelCapture();
   releaseStream();
   $('welcome').hidden = false;
   $('welcomeTitle').textContent = '歇一会儿，也很好。';
@@ -443,11 +460,12 @@ async function startCamera(deviceId = '') {
 
 function wait(ms, task) {
   return new Promise((resolve, reject) => {
-    const start = performance.now();
+    const deadline = performance.now()+ms;
     const tick = () => {
       if (task.cancelled || !running) return reject(new Error('cancelled'));
-      if (performance.now() - start >= ms) return resolve();
-      setTimeout(tick, Math.min(50, ms));
+      const remaining=deadline-performance.now();
+      if (remaining<=0) return resolve();
+      setTimeout(tick, Math.min(50, remaining));
     };
     tick();
   });
@@ -465,7 +483,7 @@ async function countdown(seconds, label, task) {
   }
   $('countdownOverlay').hidden = true;
 }
-function captureFrame() {
+function captureFrame(feedback=true) {
   if (!running || (!demo && video.readyState < 2)) throw new Error('摄像头画面已中断，请重试。');
   renderMain();
   const canvas = document.createElement('canvas');
@@ -475,11 +493,14 @@ function captureFrame() {
   // Use the same already-composited layer shown in the viewfinder. Capture mode
   // hides editing guides before this frame is rendered.
   context.drawImage(decorationCanvas, 0, 0);
+  if (feedback) shutterFeedback();
+  return canvas;
+}
+function shutterFeedback() {
   cues.shutter();
   $('flashOverlay').classList.remove('flash');
   void $('flashOverlay').offsetWidth;
   $('flashOverlay').classList.add('flash');
-  return canvas;
 }
 function makeStrip(frames) {
   const width = frames[0].width, height = frames[0].height;
@@ -503,26 +524,80 @@ async function savePending() {
   $('toastRetry').disabled = true;
   try {
     if (recorder.pending) { await recorder.retry(); return; }
-    const result = await api.savePhoto(pendingPhoto);
+    const gif=pendingPhoto.kind==='gif';
+    const result = await (gif ? api.saveGif(pendingPhoto) : api.savePhoto(pendingPhoto));
     photos.unshift(result); pendingPhoto = null; galleryAvailable = true;
-    renderGallery(); toast('已保存到本地相册，留住一个好时光。');
+    renderGallery(); toast(gif?'动图已保存，点下方缩略图即可播放。':'已保存到本地相册，留住一个好时光。');
   } catch (error) {
-    toast('保存未成功，照片暂留在窗口中。请检查磁盘空间后重试。', true, true);
+    toast('保存未成功，作品暂留在窗口中。请检查磁盘空间后重试。', true, true);
   } finally { $('toastRetry').disabled = false; updateControls(); }
 }
-async function capture() {
+function cancelCapture() {
+  if (!captureTask || captureTask.saving) return;
+  captureTask.cancelled=true;
+  captureTask.controller?.abort();
+  cues.stop();
+}
+function currentLook() {
+  return {effect:EFFECTS[settings.effect].name,stickers:scene.nodes.map(n=>stickerById(n.stickerId).name),
+    frame:scene.frame==='none'?'':FRAMES.find(f=>f.id===scene.frame).name};
+}
+async function capturePlay(finish) {
+  if (finish && (playMode()!=='stopmotion'||studio.frames.length<2))return;
+  if (!finish && (studio.playing || (studio.frames.length>=24 && studio.retake<0)))return;
+  studio.stopPreview();
+  const task={cancelled:false,controller:new AbortController()};
+  captureTask=task;
+  const check=()=>{
+    if (task.cancelled || (!finish && !running))throw new Error('cancelled');
+    if (!finish && !demo && video.readyState<2) throw new Error('摄像头画面已中断，请重试。');
+  };
+  try {
+    updateControls();
+    $('cancelCapture').hidden=finish && !running;
+    const result=await studio.take({
+      task,finish,check,metadata:currentLook,snapshot:captureFrame,flash:shutterFeedback,
+      sources:[preview,decorationCanvas],render:renderMain,wait:ms=>wait(ms,task),
+      countdown:async label=>{
+        await countdown(settings.timer,label,task);
+        task.sampling=playMode()==='scan' || playMode()==='bounce';
+      }
+    });
+    if (!result)return;
+    check();
+    task.saving=true;
+    pendingPhoto=result;
+    $('cancelCapture').hidden=true;
+    if(studio.hasDraft)studio.clear();
+    studio.progress('正在保存…');
+    await savePending();
+  } catch(error) {
+    cues.stop();
+    const cancelled=task.cancelled || error.message==='cancelled';
+    toast(cancelled?'已取消拍摄。':error.message,!cancelled);
+  } finally {
+    $('countdownOverlay').hidden=true;
+    $('cancelCapture').hidden=true;
+    studio.endTask();
+    captureTask=null;
+    updateControls();
+    if(running)renderMain();
+  }
+}
+async function capture(finish=false) {
   if(['recording','paused'].includes(recorder.state)){recorder.stop();return;}
   if(recorder.busy||recorder.pending)return;
-  if (!running || captureTask || pendingPhoto || !galleryAvailable || document.querySelector('dialog[open]')) return;
+  if ((!running && !finish) || captureTask || pendingPhoto || !galleryAvailable || document.querySelector('dialog[open]')) return;
   cues.stop();
   if(settings.mode==='video'){
     const [width,height]=resolution();
     await recorder.start({width,height,microphone:!demo && $('recordAudio').checked,
-      metadata:{effect:EFFECTS[settings.effect].name,stickers:scene.nodes.map(n=>stickerById(n.stickerId).name),frame:scene.frame==='none'?'':FRAMES.find(f=>f.id===scene.frame).name},
+      metadata:currentLook(),
       paint:(context,w,h)=>{context.drawImage(preview,0,0,w,h);scene.draw(context,w,h,false);}});
     return;
   }
   cues.prepare();
+  if (playMode())return capturePlay(finish);
   const story=currentStory();
   const count = settings.mode === 'strip' ? 4 : 1;
   const shuffle = count===4 && settings.stripShuffle;
@@ -570,12 +645,12 @@ function photoDate(photo, withTime = false) {
   return new Intl.DateTimeFormat('zh-CN', { month: '2-digit', day: '2-digit', ...(withTime ? {hour:'2-digit', minute:'2-digit'} : {}) }).format(new Date(photo.createdAt));
 }
 function createPhotoButton(photo, album = false) {
-  const theme = STORIES.find(s=>s.id===photo.story);
+  const theme = findPlay(photo.play) || STORIES.find(s=>s.id===photo.story);
   const titleText = theme ? theme.name+' · '+photo.effect : photo.effect;
   const button = document.createElement('button'); button.className = album ? 'album-photo' : 'recent-photo';
   button.disabled=!!captureTask || recorder.busy;
   button.dataset.mode = photo.mode; button.dataset.photoId = photo.id;
-  button.setAttribute('aria-label', '查看' + titleText + (photo.kind==='video'?'视频，':'照片，') + photoDate(photo, true));
+  button.setAttribute('aria-label', '查看' + titleText + (photo.kind==='gif'?'动图，':photo.kind==='video'?'视频，':'照片，') + photoDate(photo, true));
   const img = document.createElement('img'); img.src = photo.thumbnail; img.alt = photo.effect; img.loading = 'lazy';
   img.addEventListener('error', () => { if (photo.kind!=='video' && img.src !== photo.url) img.src = photo.url; }, { once: true });
   button.append(img);
@@ -591,7 +666,7 @@ function createPhotoButton(photo, album = false) {
 }
 function galleryItems() {
   if (!$('albumDialog').open || albumFilter==='all') return photos;
-  return photos.filter(photo => (photo.kind==='video' ? 'video' : photo.mode==='strip' ? 'strip' : 'single')===albumFilter);
+  return photos.filter(photo => (photo.kind==='gif' ? 'gif' : photo.kind==='video' ? 'video' : photo.mode==='strip' ? 'strip' : 'single')===albumFilter);
 }
 function renderGallery() {
   const items=galleryItems();
@@ -625,12 +700,13 @@ function showPhoto(id) {
   $('fullVideo').hidden=photo.kind!=='video';$('fullPhoto').hidden=photo.kind==='video';
   if(photo.kind==='video'){$('fullVideo').src=photo.url;$('fullVideo').poster=photo.thumbnail;}
   else $('fullPhoto').src=photo.url;
-  $('deleteConfirmation').querySelector('p').textContent='将这'+(photo.kind==='video'?'段视频':'张照片')+'移到'+(isMac?'废纸篓':'回收站')+'？';
+  $('deleteConfirmation').querySelector('p').textContent='将这'+(photo.kind==='gif'?'张动图':photo.kind==='video'?'段视频':'张照片')+'移到'+(isMac?'废纸篓':'回收站')+'？';
   $('photoInfo').textContent = photo.effect + (photo.stickers?.length ? ' · '+photo.stickers.length+' 张贴纸' : '') + (photo.frame ? ' · '+photo.frame : '') + '  ·  ' + photoDate(photo, true) + '  ·  ' + photo.width + ' × ' + photo.height + (photo.kind==='video'?' · '+formatTime(photo.duration)+(photo.audio?' · 有声':' · 无声'):'');
   $('deleteConfirmation').hidden = true;
   const items=galleryItems();
-  const theme=STORIES.find(s=>s.id===photo.story);
+  const theme=findPlay(photo.play) || STORIES.find(s=>s.id===photo.story);
   if (theme) $('photoInfo').textContent=theme.name+' · '+$('photoInfo').textContent;
+  if (photo.kind==='gif') $('photoInfo').textContent+=' · GIF · '+photo.frames+' 帧 · 循环播放';
   $('previousPhoto').disabled = items.indexOf(photo) === 0;
   $('nextPhoto').disabled = items.indexOf(photo) === items.length - 1;
   if (!$('photoDialog').open) $('photoDialog').showModal();
@@ -696,18 +772,18 @@ $('previewStories').addEventListener('click',()=>{
 });
 $('powerButton').addEventListener('click', stopCamera);
 $('cameraSelect').addEventListener('change', () => { if (running) startCamera($('cameraSelect').value); });
-$('shutter').addEventListener('click', capture);
+$('shutter').addEventListener('click', ()=>capture());
 $('pauseRecording').addEventListener('click',()=>recorder.pause());
 $('aspectSelect').value=settings.aspect;$('sizeSelect').value=String(settings.size);
 $('aspectSelect').addEventListener('change',()=>{settings.aspect=$('aspectSelect').value;tracker.reset();persist();resizeViewfinder();updateControls();if(running)renderMain();});
 $('sizeSelect').addEventListener('change',()=>{const previous=settings.size;settings.size=Number($('sizeSelect').value);persist();updateControls();if(running){if(!demo && (previous===3840)!==(settings.size===3840))startCamera($('cameraSelect').value);else renderMain();}});
 function toggleFocus(force){const on=typeof force==='boolean'?force:!document.body.classList.contains('focus-mode');document.body.classList.toggle('focus-mode',on);$('focusButton').setAttribute('aria-pressed',String(on));$('focusButton').textContent=on?'⛶ 返回素材':'⛶ 大取景';}
 $('focusButton').addEventListener('click',()=>toggleFocus());
-$('cancelCapture').addEventListener('click', () => { if (captureTask) captureTask.cancelled = true; });
+$('cancelCapture').addEventListener('click',cancelCapture);
 $('toastRetry').addEventListener('click', savePending);
 $('intensity').value = settings.intensity;
 $('intensity').addEventListener('input', (e) => {
-  const zeroChanged = !settings.intensity !== (e.target.value==='0');
+  const zeroChanged = (settings.intensity===0) !== (e.target.value==='0');
   settings.intensity = Number(e.target.value);
   $('intensityValue').textContent=settings.intensity+'%';
   if (zeroChanged && settings.mode==='strip' && settings.stripShuffle)updateControls();
@@ -748,15 +824,16 @@ $('surpriseEffect').addEventListener('click', () => {
 });
 $('mirrorButton').addEventListener('click', () => { settings.mirror = !settings.mirror; tracker.reset(); persist(); updateControls(); renderThumbnails(); if (running) renderMain(); });
 $('gridButton').addEventListener('click', () => { settings.grid = !settings.grid; persist(); updateControls(); });
-document.querySelectorAll('.mode-button').forEach((button) => button.addEventListener('click', () => {
+function changeMode(mode,play) {
   cues.stop();
-  settings.mode=button.dataset.mode;
-  if (settings.mode!=='single' && settings.size>1920) {
-    settings.size=1920;
-    $('sizeSelect').value='1920';
-  }
+  settings.mode=mode;
+  if (play)settings.play=play;
   persist();updateControls();
   if (running)renderMain();
+}
+document.querySelectorAll('.mode-button').forEach((button) => button.addEventListener('click', () => {
+  if (button.dataset.mode==='play')studio.open();
+  else studio.confirmLeave(()=>changeMode(button.dataset.mode));
 }));
 document.querySelectorAll('[data-category]').forEach((button) => button.addEventListener('click', () => {
   category = button.dataset.category;
@@ -765,6 +842,7 @@ document.querySelectorAll('[data-category]').forEach((button) => button.addEvent
   updateCatalogEmpty();
 }));
 $('albumButton').addEventListener('click', async () => {
+  studio.stopPreview();
   await loadGallery();
   if (captureTask || recorder.busy || document.querySelector('dialog[open]')) return;
   albumFilter='all';
@@ -775,6 +853,16 @@ for(const button of $('albumFilters').children)button.addEventListener('click',(
   albumFilter=button.dataset.media;renderGallery();$('albumGrid').scrollTop=0;
 });
 $('helpButton').addEventListener('click', () => $('helpDialog').showModal());
+// Live edits must not be hidden by the stop-motion playback canvas.
+function resumeEditing() {
+  if (!studio.playing) return;
+  studio.stopPreview();
+  updateControls();
+  renderMain();
+}
+for (const target of [document.querySelector('.effects-panel'),$('demoPose'),$('decorationCanvas')]) {
+  for (const event of ['pointerdown','keydown','input','click'])target.addEventListener(event,resumeEditing,true);
+}
 document.querySelectorAll('[data-close]').forEach((button) => button.addEventListener('click', () => $(button.dataset.close).close()));
 document.querySelectorAll('dialog').forEach((dialog) => dialog.addEventListener('click', (event) => {
   const r = dialog.getBoundingClientRect();
@@ -811,7 +899,10 @@ $('confirmDelete').addEventListener('click', async () => {
   }
   $('confirmDelete').disabled = false;
 });
-$('photoDialog').addEventListener('close',()=>{$('fullVideo').pause();$('fullVideo').removeAttribute('src');$('fullVideo').load();});
+$('photoDialog').addEventListener('close',()=>{
+  $('fullPhoto').removeAttribute('src');
+  $('fullVideo').pause();$('fullVideo').removeAttribute('src');$('fullVideo').load();
+});
 $('helpMicrophoneSettings').addEventListener('click',()=>safeAction(()=>api.openMicrophoneSettings()));
 $('photoDialog').addEventListener('cancel', (event) => {
   if (!$('deleteConfirmation').hidden) { event.preventDefault(); $('deleteConfirmation').hidden = true; }
@@ -832,9 +923,12 @@ document.addEventListener('keydown', (event) => {
     return;
   }
   if(event.key==='Escape' && ['recording','paused'].includes(recorder.state)){recorder.stop();event.preventDefault();return;}
-  if (event.key === 'Escape' && captureTask) { captureTask.cancelled = true; event.preventDefault(); return; }
+  if (event.key === 'Escape' && captureTask) { cancelCapture();event.preventDefault();return; }
+  if (event.key==='Escape' && studio.playing) { studio.stopPreview();updateControls();return; }
+  if (event.key==='Escape' && studio.retake>=0) { studio.selectFrame(-1);return; }
   if(event.key==='Escape')toggleFocus(false);
   if (event.repeat || /INPUT|SELECT|TEXTAREA/.test(event.target.tagName)) return;
+  if (event.code==='Space' && event.target.closest('#playOptions button, #playButton'))return;
   if (!captureTask && !recorder.busy && panel === 'stickers') {
     if (event.key === 'Delete' && scene.current) { event.preventDefault(); scene.remove(); return; }
   }
@@ -842,13 +936,14 @@ document.addEventListener('keydown', (event) => {
   if (event.code === 'Space' && running) { event.preventDefault(); capture(); }
 });
 window.addEventListener('beforeunload', (event) => {
-  if (pendingPhoto || captureTask || recorder.busy || recorder.pending) { event.preventDefault(); event.returnValue = false; }
+  if (pendingPhoto || captureTask || recorder.busy || recorder.pending || studio.hasDraft) { event.preventDefault(); event.returnValue = false; }
 });
 window.addEventListener('unload', () => { releaseStream(); tracker.close(); recorder.cleanup(); });
 function interruptCapture() {
   cues.stop();
   $('fullVideo').pause();
-  if (captureTask) captureTask.cancelled=true;
+  cancelCapture();
+  if(studio.playing){studio.stopPreview();updateControls();}
   if (recorder.state==='starting') recorder.stop('窗口已隐藏，未开始录像。');
   if (recorder.state==='recording') {
     recorder.pause();
@@ -874,6 +969,7 @@ function resizeViewfinder() {
   decorationCanvas.style.height = displayedHeight + 'px';
   decorationCanvas.style.left = (width-displayedWidth)/2 + 'px';
   decorationCanvas.style.top = (height-displayedHeight)/2 + 'px';
+  $('playLayer').style.cssText=decorationCanvas.style.cssText;
 }
 new ResizeObserver(()=>{resizeViewfinder();queueThumbnails();}).observe($('viewfinder'));
 
@@ -1071,8 +1167,9 @@ $('lookSelect').addEventListener('change',()=>{if($('lookSelect').value!=='')app
 $('randomLook').addEventListener('click',()=>applyLook(Math.floor(Math.random()*looks.length)));
 const point=(event)=>{const r=decorationCanvas.getBoundingClientRect();return {x:(event.clientX-r.left)/r.width,y:(event.clientY-r.top)/r.height};};
 decorationCanvas.addEventListener('pointerdown',(event)=>{
-  if(!running||captureTask||event.button!==0)return;
+  if(!running||captureTask||studio.playing||event.button!==0)return;
   const start=point(event),node=scene.hit(start.x,start.y);
+  if(studio.half===1 && start.x<.5)return;
   if(EFFECTS[settings.effect].interactive && panel==='effects' && !node && (!recorder.busy || ['recording','paused'].includes(recorder.state))){
     effectDrag=event.pointerId;settings.focus={x:Math.min(1,Math.max(0,start.x)),y:Math.min(1,Math.max(0,start.y))};
     decorationCanvas.setPointerCapture(event.pointerId);event.preventDefault();return;

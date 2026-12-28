@@ -1,0 +1,129 @@
+{
+  "source": "Built-in bear, isolated library",
+  "deviceRequests": 0,
+  "errors": [],
+  "motion": {
+    "frames": 30,
+    "distinct": 16,
+    "reverse": true
+  },
+  "reports": [
+    {
+      "name": "趣玩选择",
+      "viewport": [
+        1440,
+        900
+      ],
+      "controls": 5,
+      "problems": []
+    },
+    {
+      "name": "紧凑趣玩选择",
+      "viewport": [
+        980,
+        720
+      ],
+      "controls": 5,
+      "problems": []
+    },
+    {
+      "name": "紧凑扫描控件",
+      "viewport": [
+        980,
+        720
+      ],
+      "controls": 10,
+      "problems": []
+    },
+    {
+      "name": "时空扫描",
+      "viewport": [
+        1440,
+        900
+      ],
+      "controls": 1,
+      "problems": []
+    },
+    {
+      "name": "分身合影第二步",
+      "viewport": [
+        1440,
+        900
+      ],
+      "controls": 9,
+      "problems": []
+    },
+    {
+      "name": "紧凑分身控件",
+      "viewport": [
+        980,
+        720
+      ],
+      "controls": 9,
+      "problems": []
+    },
+    {
+      "name": "回旋动图取景",
+      "viewport": [
+        980,
+        720
+      ],
+      "controls": 9,
+      "problems": []
+    },
+    {
+      "name": "紧凑定格动画",
+      "viewport": [
+        980,
+        720
+      ],
+      "controls": 13,
+      "problems": []
+    },
+    {
+      "name": "逐帧重拍",
+      "viewport": [
+        980,
+        720
+      ],
+      "controls": 14,
+      "problems": []
+    },
+    {
+      "name": "定格动画",
+      "viewport": [
+        1440,
+        900
+      ],
+      "controls": 13,
+      "problems": []
+    },
+    {
+      "name": "趣玩相册",
+      "viewport": [
+        1440,
+        900
+      ],
+      "controls": 4,
+      "problems": []
+    },
+    {
+      "name": "紧凑动图相册",
+      "viewport": [
+        980,
+        720
+      ],
+      "controls": 4,
+      "problems": []
+    },
+    {
+      "name": "动图回看",
+      "viewport": [
+        980,
+        720
+      ],
+      "controls": 3,
+      "problems": []
+    }
+  ]
+}

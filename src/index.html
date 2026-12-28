@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="studio-refresh.css">
   <link rel="stylesheet" href="studio-polish.css">
   <link rel="stylesheet" href="storybook.css">
+  <link rel="stylesheet" href="play-studio.css">
 </head>
 <body>
   <div class="titlebar">
@@ -54,6 +55,11 @@
         <video id="cameraVideo" autoplay playsinline muted hidden></video>
         <canvas id="preview" width="1280" height="960" aria-label="摄像头实时特效预览"></canvas>
         <canvas id="decorationCanvas" width="1280" height="960" aria-label="贴纸编辑画布，可拖动贴纸" hidden></canvas>
+        <div id="playLayer" hidden aria-hidden="true">
+          <canvas id="playOverlay" hidden></canvas>
+          <div id="scanLine" hidden></div>
+          <div id="splitGuide" hidden><span>左边</span><span>右边</span></div>
+        </div>
         <div id="welcome" class="welcome">
           <div class="welcome-orbit orbit-one"></div><div class="welcome-orbit orbit-two"></div>
           <div class="viewfinder-corners"><i></i><i></i><i></i><i></i></div>
@@ -80,6 +86,7 @@
         <div id="flashOverlay" class="flash-overlay"></div>
         <button id="cancelCapture" class="cancel-capture" hidden>取消拍摄 <kbd>Esc</kbd></button>
         <div id="burstProgress" class="burst-progress" hidden></div>
+        <div id="playProgress" hidden role="status"><span id="progressLabel"></span><progress id="progressBar" max="100" value="0"></progress></div>
         <div id="recordingHud" class="recording-hud" hidden><i></i><span id="recordingTime">00:00</span><span id="recordingState">录制中</span><button id="pauseRecording">暂停</button></div>
       </div>
       <div class="viewfinder-meta">
@@ -96,11 +103,32 @@
         <span id="storyGuide"></span><button id="previewStories" aria-haspopup="dialog">看样片</button>
         <label id="stripShuffleControl" class="strip-shuffle-control" title="四次快门各用一种随机特效，贴纸和相框保持不变"><input id="stripShuffle" type="checkbox">惊喜四连拍</label>
       </div>
+      <div id="playOptions" hidden>
+        <button id="changePlay" aria-haspopup="dialog" title="切换玩法"><img alt="" id="playIcon"><strong id="playTitle"></strong><span>⌄</span></button>
+        <span id="playGuide" aria-live="polite"></span>
+        <div id="scanControls" hidden>
+          <select id="scanDirection" aria-label="扫描方向"><option value="down">↓ 从上往下</option><option value="right">→ 从左往右</option><option value="up">↑ 从下往上</option><option value="left">← 从右往左</option></select>
+          <select id="scanTime" aria-label="扫描时长"><option value="2">2 秒</option><option value="4" selected>4 秒</option><option value="7">7 秒</option></select>
+        </div>
+        <select id="bounceSpeed" aria-label="回旋播放速度" hidden><option value="150">慢放</option><option value="100" selected>原速</option><option value="60">快放</option></select>
+        <div id="stopControls" hidden>
+          <label title="用半透明影像对齐拍摄位置"><input id="onionSkin" type="checkbox" checked><span id="onionLabel">上一帧</span></label>
+          <select id="frameDelay" aria-label="定格播放速度"><option value="500">2 帧/秒</option><option value="250" selected>4 帧/秒</option><option value="170">6 帧/秒</option><option value="100">10 帧/秒</option></select>
+          <button id="previewFrames">试播</button>
+          <button id="saveAnimation">保存 GIF</button>
+        </div>
+        <button id="undoPlay" hidden>重拍左边</button>
+        <div id="timeline" hidden>
+          <span id="frameCount" aria-live="polite"></span><div id="frameList"></div>
+          <button id="undoFrame">撤回一帧</button><button id="clearFrames">清空</button>
+        </div>
+      </div>
       <div class="capture-controls">
         <div class="mode-control" role="group" aria-label="拍摄模式">
           <button class="mode-button active" data-mode="single" aria-pressed="true" title="单张照片"><span data-icon="square"></span>单张</button>
           <button class="mode-button" data-mode="video" aria-pressed="false" title="录制带有特效和贴纸的视频"><span data-icon="video"></span>录像</button>
           <button class="mode-button" data-mode="strip" aria-pressed="false" title="连续拍摄四张，生成照片条"><span data-icon="film"></span>四连拍</button>
+          <button class="mode-button" data-mode="play" id="playButton" aria-haspopup="dialog" aria-pressed="false" title="回旋动图、定格动画、时空扫描、分身合影"><span data-icon="sparkles"></span>趣玩</button>
         </div>
         <div class="shutter-wrap"><button id="shutter" class="shutter" aria-label="拍照" title="拍照（空格键）" disabled><span data-icon="camera"></span></button><span id="shutterHint">按 <kbd>空格</kbd> 拍照</span></div>
         <div class="capture-options">
@@ -135,7 +163,7 @@
         <div class="active-effect-actions"><span id="effectName">原片</span><button id="favoriteEffect" aria-pressed="false">☆ 收藏当前</button></div>
         <div class="strength-label"><label for="intensity">特效强度</label><span id="intensityValue">75%</span></div>
         <input id="intensity" type="range" min="0" max="100" value="75" aria-label="特效强度">
-        <div id="motionControls" class="motion-controls" hidden><label>动画速度<select id="motionSpeed" aria-label="动画速度"><option value="0.5">慢慢 · 0.5×</option><option value="1" selected>正常 · 1×</option><option value="1.5">轻快 · 1.5×</option><option value="2">欢快 · 2×</option></select></label><button id="freezeEffect" aria-pressed="false">定格动画</button></div>
+        <div id="motionControls" class="motion-controls" hidden><label>动画速度<select id="motionSpeed" aria-label="动画速度"><option value="0.5">慢慢 · 0.5×</option><option value="1" selected>正常 · 1×</option><option value="1.5">轻快 · 1.5×</option><option value="2">欢快 · 2×</option></select></label><button id="freezeEffect" aria-pressed="false">暂停特效</button></div>
         <div id="focusControls" class="focus-controls" hidden><span>在画面空白处拖动，录像时也能玩。</span><button id="resetEffectFocus">回到中央</button></div>
         <div class="effect-note"><span data-icon="sparkles"></span><span id="effectDescription">不加修饰，就很好看。</span></div>
       </div>
@@ -159,6 +187,15 @@
   </main>
   <footer class="app-footer"><span>拾起日常里的微光。</span><span>SNAPJOY <i>✦</i> MADE FOR YOUR MOMENTS</span></footer>
 
+  <dialog id="playDialog" aria-labelledby="playHeading">
+    <div class="dialog-heading"><div><span class="eyebrow">SNAPJOY  /  PLAY LAB</span><h2 id="playHeading">今天怎么玩？</h2></div><button class="icon-button" data-close="playDialog" aria-label="关闭趣玩"><span data-icon="x"></span></button></div>
+    <div id="playChoices"></div>
+    <p>用摄像头拍自己，或让小熊先试一遍。贴纸、相框和特效都能一起玩。</p>
+  </dialog>
+  <dialog id="discardPlay" aria-labelledby="discardTitle">
+    <h2 id="discardTitle">要放弃已拍的画面吗？</h2><p id="discardDetail"></p>
+    <div><button class="soft-button" id="keepPlay" data-close="discardPlay">继续创作</button><button class="primary-button" id="confirmDiscard">放弃画面</button></div>
+  </dialog>
   <dialog id="storyDialog" aria-labelledby="storyHeading">
     <div class="dialog-heading"><div><span class="eyebrow">SNAPJOY  /  STORYBOOK</span><h2 id="storyHeading">选一个故事，跟着做动作</h2></div><button class="icon-button" data-close="storyDialog" aria-label="关闭故事样片"><span data-icon="x"></span></button></div>
     <div id="storyCards"></div>
@@ -170,10 +207,11 @@
       <button data-media="all" aria-pressed="true">全部</button>
       <button data-media="single" aria-pressed="false">单张</button>
       <button data-media="strip" aria-pressed="false">四连拍</button>
+      <button data-media="gif" aria-pressed="false">动图</button>
       <button data-media="video" aria-pressed="false">视频</button>
     </div>
     <div id="albumGrid" class="album-grid"></div><p id="albumEmpty" class="dialog-empty">还没有作品。拍一张照片，或录一段开心的小视频。</p>
-    <div class="album-footer"><span>照片和视频保存在电脑的「图片 / 拾光相机」文件夹</span><button id="albumFolder" class="soft-button"><span data-icon="folder"></span>打开文件夹</button></div>
+    <div class="album-footer"><span>作品保存在电脑的「图片 / 拾光相机」文件夹</span><button id="albumFolder" class="soft-button"><span data-icon="folder"></span>打开文件夹</button></div>
   </dialog>
   <dialog id="photoDialog" class="photo-dialog">
     <div class="photo-topbar"><span id="photoInfo"></span><button class="icon-button" data-close="photoDialog" aria-label="关闭照片"><span data-icon="x"></span></button></div>
@@ -189,6 +227,7 @@
       <div class="help-step"><b>02</b><div><strong>给自己戴上面具</strong><p>配饰默认跟随主要一张脸。可以选择跟随部位，调整位置、大小和旋转。直接拖动会改为手动摆放，勾选「跟随人脸」即可恢复。换面具保留其他配饰，最多叠加 20 张。</p></div></div>
       <div class="help-step"><b>03</b><div><strong>拍一张四格故事卡</strong><p>选「四连拍」，点「看样片」挑选故事。跟着四个动作提示，每格至少 3 秒。勾选「惊喜四连拍」可自动换四种特效。喜欢竖向照片条可选「经典长条」。</p></div></div>
       <div class="help-step"><b>04</b><div><strong>让相机报数</strong><p>拍照提示默认静音。可选提示音或中文语音，点喇叭试听。语音只用电脑本地的中文音色，没有可用音色时改用提示音。录像最长 10 分钟，支持暂停和继续，录像时不播报。</p></div></div>
+      <div class="help-step"><b>05</b><div><strong>用「趣玩」把时间拍进照片</strong><p>选「回旋动图」挥手，让动作来回播放。选「定格动画」移动一次玩具、拍一帧，拍满 2 帧就可以试播并保存 GIF。「时空扫描」会定住扫描线扫过的地方。「分身合影」先拍左边，换到右边再拍一次。相机位置保持不动，拼起来会更自然。</p></div></div>
       <div class="keyboard-help"><span><kbd>空格</kbd> 拍照／录制</span><span><kbd>F</kbd> 大取景</span><span><kbd>Esc</kbd> 取消 / 关闭</span><span><kbd>Delete</kbd> 移除贴纸</span></div><p class="privacy-copy"><span data-icon="shield"></span>摄像头画面、贴纸跟随和作品都在本机处理，无需联网。仅在录像时勾选「录制声音」才会申请麦克风权限，停止后立即释放。人脸定位只用于放置贴纸，不识别身份。</p><button id="helpCameraSettings" class="text-button">摄像头打不开？查看 Windows 隐私设置<span data-icon="arrow-up-right"></span></button><button id="helpMicrophoneSettings" class="text-button">声音录不进来？查看麦克风设置</button></div>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden><span data-icon="check"></span><span id="toastText"></span><button id="toastRetry" hidden>重试保存</button></div>

@@ -47,6 +47,31 @@ const executablePath = isMac
     if(!studio.noCamera||!studio.bear||studio.stories!==3||studio.selected!=='garden'||studio.cues!=='off'||!studio.artwork)throw new Error(JSON.stringify(studio));
     initial.studio=studio;
     await page.locator('#storySelect').selectOption('');
+    await page.locator('#playButton').click();
+    const play=await page.evaluate(async()=>{
+      const art=[...document.querySelectorAll('#playChoices img')];
+      await Promise.all(art.map(img=>img.decode()));
+      const {encodeGif}=await import('./gif-encoder.js');
+      const frames=['#ffb720','#469963','#ff6243'].map(fill=>{
+        const canvas=document.createElement('canvas');
+        canvas.width=64;canvas.height=48;
+        const c=canvas.getContext('2d');c.fillStyle=fill;c.fillRect(0,0,64,48);
+        return canvas;
+      });
+      const data=await encodeGif(frames,{delayMs:100,pingPong:true});
+      const decoder=new ImageDecoder({data,type:'image/gif'});
+      await decoder.tracks.ready;
+      const frameCount=decoder.tracks.selectedTrack.frameCount;
+      const {image}=await decoder.decode({frameIndex:frameCount-1});
+      image.close();decoder.close();
+      return {illustrations:art.length,frameCount,gifAPI:typeof window.booth.saveGif==='function'};
+    });
+    if(play.illustrations!==4 || play.frameCount!==4 || !play.gifAPI)throw new Error(JSON.stringify(play));
+    initial.play=play;
+    await page.locator('#playChoices [data-play="stopmotion"]').click();
+    await page.locator('#shutter').click();
+    await page.locator('#frameList canvas').first().waitFor();
+    await page.locator('#undoFrame').click();
     await page.locator('.mode-button[data-mode="single"]').click();
     await page.locator('#powerButton').click();
     await page.locator('[data-category="new"]').click();
