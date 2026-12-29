@@ -31,6 +31,19 @@ const executablePath = isMac
     }));
     if(initial.title!=='拾光相机 · SnapJoy' || initial.effects!==138 || !initial.cameraOff || !initial.isolated || !initial.windowAPI) throw new Error(JSON.stringify(initial));
     await fs.mkdir(path.join(root,'docs',config.version),{recursive:true});
+    if (process.argv.includes('--launch-only')) {
+      const info=await app.evaluate(({app})=>({version:app.getVersion(),arch:process.arch,packaged:app.isPackaged}));
+      if(!info.packaged || info.arch!==packageArch || info.version!==config.version)throw new Error(JSON.stringify(info));
+      await page.locator('#startCamera').click({timeout:90000});
+      await page.waitForFunction(()=>document.querySelector('#cameraVideo').readyState>=2 && !document.querySelector('#shutter').disabled,null,{timeout:90000});
+      const camera=await page.locator('#cameraVideo').evaluate(v=>({width:v.videoWidth,height:v.videoHeight,audioTracks:v.srcObject.getAudioTracks().length}));
+      if(!camera.width || !camera.height || camera.audioTracks)throw new Error('Unexpected camera state');
+      await page.locator('#powerButton').click({timeout:90000});
+      const result={passed:true,scope:'launch and simulated preview',platform:process.platform,...info,...initial,camera,checkedAt:new Date().toISOString()};
+      await fs.writeFile(path.join(root,'docs',config.version,'launch-'+process.platform+'-'+packageArch+'.json'),JSON.stringify(result,null,2)+'\n');
+      console.log(JSON.stringify(result));
+      return;
+    }
     await page.locator('#demoCamera').click();
     await page.locator('#demoPose').click();
     await page.locator('.mode-button[data-mode="strip"]').click();

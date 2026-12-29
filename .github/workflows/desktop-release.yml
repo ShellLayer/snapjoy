@@ -15,12 +15,13 @@ on:
           - macos-15
           - macos-26
       checks:
-        description: Full suite, or camera/video regression after a verified full baseline
+        description: Full suite, camera/video regression, or package launch and preview only
         type: choice
         default: full
         options:
           - full
           - studio
+          - launch
       target:
         description: Build all platforms or verify one platform independently
         type: choice
@@ -103,9 +104,10 @@ jobs:
           ELECTRON_INSTALL_ARCH: ${{ matrix.arch }}
         run: npx install-electron
       - name: Select available test graphics backend
+        if: inputs.checks != 'launch'
         run: node tools/probe-graphics.cjs
       - name: Run functional and platform tests
-        if: inputs.checks != 'studio'
+        if: inputs.checks != 'studio' && inputs.checks != 'launch'
         # Split by test, not file, while keeping one Electron process per runner.
         run: npm test -- --fully-parallel --workers=1 --shard=${{ matrix.shard }} --max-failures=0
       - name: Run camera and recording regression tests
@@ -123,7 +125,7 @@ jobs:
         if: matrix.pack
         env:
           DEBUG: pw:browser
-        run: npm run smoke:package
+        run: npm run smoke:package -- ${{ inputs.checks == 'launch' && '--launch-only' || '' }}
       - name: Check Windows portable app
         if: matrix.pack && runner.os == 'Windows'
         run: node tools/smoke-portable.cjs
@@ -155,7 +157,7 @@ jobs:
   publish:
     name: Publish verified downloads
     needs: build
-    if: (startsWith(github.ref, 'refs/tags/v') || inputs.publish) && (!inputs.target || inputs.target == 'all')
+    if: (startsWith(github.ref, 'refs/tags/v') || inputs.publish) && (!inputs.target || inputs.target == 'all') && inputs.checks != 'launch'
     runs-on: ubuntu-latest
     permissions:
       contents: write
