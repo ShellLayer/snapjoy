@@ -75,6 +75,10 @@ test('scan combines different moments in all directions, omits guides and cancel
     await expect(page.locator('#playOverlay')).toBeHidden();
     await expect(page.locator('#shutter')).toBeEnabled();
     await expect(page.locator('.recent-photo')).toHaveCount(0);
+    // On software-rendered runners a Playwright round trip can take nearly
+    // the entire scan. Switch the source in the same event loop as the guide
+    // and verify both the switch point and the actual saved pixels.
+    await page.locator('#scanTime').selectOption(process.env.CI?'7':'2');
     let n=0;
     for (const direction of ['right','up','left','down']) {
       const horizontal=['right','left'].includes(direction);
@@ -86,10 +90,22 @@ test('scan combines different moments in all directions, omits guides and cancel
         c.drawImage(document.querySelector('#cameraVideo'),0,0,1,1);
         return c.getImageData(0,0,1,1).data[0];
       })).toBeGreaterThan(150);
+      await page.evaluate(()=>{
+        const progress=document.querySelector('#progressBar');
+        window.fixtureSwitchedAt=null;
+        const watcher=new MutationObserver(()=>{
+          if (progress.value<25 || document.querySelector('#playProgress').hidden) return;
+          watcher.disconnect();
+          window.fixtureSwitchedAt=progress.value;
+          window.fillFixture('#1840da');
+        });
+        watcher.observe(progress,{attributes:true,attributeFilter:['value']});
+      });
       await page.locator('#shutter').click();
-      await page.waitForFunction(()=>!document.querySelector('#playProgress').hidden && document.querySelector('#progressBar').value>30);
-      await page.evaluate(()=>window.fillFixture('#1840da'));
       const report=await saved(page,++n,'scan');
+      const switchedAt=await page.evaluate(()=>window.fixtureSwitchedAt);
+      expect(switchedAt).toBeGreaterThanOrEqual(25);
+      expect(switchedAt).toBeLessThan(90);
       expect(report.gaps).toBe(0);
       expect(horizontal?report.sides:report.ends).toEqual(['right','down'].includes(direction)?['red','blue']:['blue','red']);
       expect(report.size).toEqual(horizontal?[640,360]:[270,480]);

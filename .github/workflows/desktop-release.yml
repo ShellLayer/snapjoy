@@ -106,7 +106,8 @@ jobs:
         run: node tools/probe-graphics.cjs
       - name: Run functional and platform tests
         if: inputs.checks != 'studio'
-        run: npm test -- --shard=${{ matrix.shard }} --max-failures=0
+        # Split by test, not file, while keeping one Electron process per runner.
+        run: npm test -- --fully-parallel --workers=1 --shard=${{ matrix.shard }} --max-failures=0
       - name: Run camera and recording regression tests
         if: inputs.checks == 'studio'
         env:
