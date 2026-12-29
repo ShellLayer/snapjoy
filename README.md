@@ -7,7 +7,7 @@
 | 你的电脑 | 下载 |
 | --- | --- |
 | Windows 10 / 11，64 位 | [安装版](https://github.com/ShellLayer/snapjoy/releases/download/v1.8.0/SnapJoy-1.8.0-Windows-Setup.exe) · [免安装版](https://github.com/ShellLayer/snapjoy/releases/download/v1.8.0/SnapJoy-1.8.0-Windows.exe) |
-| Mac · Apple 芯片（M 系列），macOS 13+ | [经 Rosetta 使用 x64 版](https://github.com/ShellLayer/snapjoy/releases/download/v1.8.0/SnapJoy-1.8.0-macOS-x64.dmg) |
+| Mac · Apple 芯片（M 系列），macOS 13+ | [下载 Apple 芯片版](https://github.com/ShellLayer/snapjoy/releases/download/v1.8.0/SnapJoy-1.8.0-macOS-arm64.dmg) |
 | Mac · Intel 芯片，macOS 13+ | [下载 Intel 版](https://github.com/ShellLayer/snapjoy/releases/download/v1.8.0/SnapJoy-1.8.0-macOS-x64.dmg) |
 
 [安装帮助](docs/使用指南.md#安装与首次打开) · [全部下载与更新说明](https://github.com/ShellLayer/snapjoy/releases/tag/v1.8.0) · [旧版 1.4.0](https://github.com/ShellLayer/snapjoy/releases/tag/v1.4.0)

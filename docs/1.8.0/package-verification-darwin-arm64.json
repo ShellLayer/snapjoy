@@ -1,0 +1,60 @@
+{
+  "passed": true,
+  "version": "1.8.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "testHostArch": "arm64",
+  "translated": false,
+  "packaged": true,
+  "title": "拾光相机 · SnapJoy",
+  "effects": 138,
+  "cameraOff": true,
+  "isolated": true,
+  "windowAPI": true,
+  "aspects": 5,
+  "microphoneOff": true,
+  "studio": {
+    "noCamera": true,
+    "bear": true,
+    "stories": 3,
+    "selected": "garden",
+    "cues": "off",
+    "artwork": true
+  },
+  "play": {
+    "illustrations": 4,
+    "frameCount": 4,
+    "gifAPI": true
+  },
+  "camera": {
+    "width": 1920,
+    "height": 1080,
+    "audioTracks": 0
+  },
+  "stickers": 152,
+  "masks": 32,
+  "looks": 52,
+  "frames": 24,
+  "creativeControls": {
+    "newEffects": 54,
+    "interactiveEffects": 12,
+    "speed": "1.5",
+    "frozen": true,
+    "focusReset": true,
+    "favoriteCount": 1,
+    "randomChanged": true,
+    "shuffleAvailable": true,
+    "studioStylesheet": true
+  },
+  "trackingStatus": "正在寻找人脸 · 贴纸暂固定，可拖动改为手动",
+  "recordedVideo": {
+    "width": 640,
+    "height": 360,
+    "format": "mp4",
+    "bytes": 24687,
+    "playable": true,
+    "seekable": true
+  },
+  "testSource": "simulated camera; short silent video only on ephemeral CI runner",
+  "checkedAt": "2026-12-29T00:52:56.315Z"
+}

@@ -5,13 +5,13 @@
   "release": "https://github.com/ShellLayer/snapjoy/releases/tag/v1.8.0",
   "prerelease": true,
   "intelBuild": "https://github.com/ShellLayer/snapjoy/actions/runs/52413254256",
-  "armBuild": null,
+  "armBuild": "https://github.com/ShellLayer/snapjoy/actions/runs/52416633144",
   "publishedAt": "2026-12-29T00:24:58Z",
-  "checkedAt": "2026-12-29T00:25:21.697284+00:00",
+  "checkedAt": "2026-12-29T00:55:35.708795+00:00",
   "checksumFile": {
     "name": "SHA256SUMS.txt",
-    "bytes": 378,
-    "sha256": "8119d052d5010ebe0ad39c68a5a1ae51cd9af0250c7c95bb9819bbd2fe7fddf5",
+    "bytes": 570,
+    "sha256": "d626cd1a555f4a970f3988449d78069619d61dc57c0233edbee24a5ebd981b22",
     "anonymousDownloadStatus": 200,
     "url": "https://github.com/ShellLayer/snapjoy/releases/download/v1.8.0/SHA256SUMS.txt"
   },
@@ -29,6 +29,20 @@
       "sha256": "cd597a07f14e368300fce454e5cde099414b128f53472b247c0ee53f9075f5b1",
       "anonymousDownloadStatus": 200,
       "url": "https://github.com/ShellLayer/snapjoy/releases/download/v1.8.0/SnapJoy-1.8.0-Windows-Setup.exe"
+    },
+    {
+      "name": "SnapJoy-1.8.0-macOS-arm64.dmg",
+      "bytes": 129850509,
+      "sha256": "3960dd3c4ce3a9015007543dc66182b6f9522b3cf22398583bc6d4bf1301be44",
+      "anonymousDownloadStatus": 200,
+      "url": "https://github.com/ShellLayer/snapjoy/releases/download/v1.8.0/SnapJoy-1.8.0-macOS-arm64.dmg"
+    },
+    {
+      "name": "SnapJoy-1.8.0-macOS-arm64.zip",
+      "bytes": 125976463,
+      "sha256": "249ab2673f746da5960e84b07b27392a363a6e28e100686ee6a94e862b404c2a",
+      "anonymousDownloadStatus": 200,
+      "url": "https://github.com/ShellLayer/snapjoy/releases/download/v1.8.0/SnapJoy-1.8.0-macOS-arm64.zip"
     },
     {
       "name": "SnapJoy-1.8.0-macOS-x64.dmg",
